@@ -11,17 +11,17 @@
   "description": "Carries a plant bulb on its back from the day it hatches. The bulb soaks up sunlight and grows a little bigger every time it naps in the sun.",
   "artist": "asciidex maintainers",
   "palette": {
-    "G": "#2e7c3c",
-    "S": "#2b6a61",
-    "T": "#3b8f81",
-    "c": "#a9f2d6",
-    "e": "#6d1717",
-    "g": "#5cba4c",
-    "k": "#1d302d",
-    "l": "#a4e86c",
-    "m": "#c4486a",
-    "r": "#e3393f",
-    "t": "#68cbb0",
-    "w": "#ffffff"
+    "G": "#40864c",
+    "S": "#336e6b",
+    "T": "#378982",
+    "c": "#b2efdb",
+    "g": "#75b75d",
+    "k": "#24373d",
+    "l": "#c0df81",
+    "m": "#d87682",
+    "r": "#cf4c57",
+    "t": "#69c7b5",
+    "w": "#fff4dd",
+    "e": "#753c54"
   }
 }
