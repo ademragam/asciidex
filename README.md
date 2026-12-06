@@ -36,15 +36,15 @@ and added through a pull request. There are 1025 to go.
 Requires Python 3.9 or newer. No other dependencies.
 
 ```sh
-pipx install git+https://github.com/asciidex/asciidex
+pipx install git+https://github.com/ademragam/asciidex
 # or
-pip install git+https://github.com/asciidex/asciidex
+pip install git+https://github.com/ademragam/asciidex
 ```
 
 Run it from a clone without installing:
 
 ```sh
-git clone https://github.com/asciidex/asciidex && cd asciidex
+git clone https://github.com/ademragam/asciidex && cd asciidex
 PYTHONPATH=src python3 -m asciidex random
 ```
 
