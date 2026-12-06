@@ -1,7 +1,7 @@
 # Contributing to asciidex
 
 Thanks for helping fill the dex. Most contributions are a new Pokémon, which
-takes three small files and no Python knowledge.
+takes two small files and no Python knowledge.
 
 ## Add a Pokémon in five steps
 
@@ -29,17 +29,20 @@ takes three small files and no Python knowledge.
    PYTHONPATH=src python3 -m asciidex validate
    PYTHONPATH=src python3 -m asciidex show charmander
    ```
-   Paste a screenshot of the card into the pull request.
+   Include a screenshot of the card or the terminal output in the pull request.
+   The following command uses example system details for the screenshot.
+   ```sh
+   PYTHONPATH=src python3 -m asciidex fetch charmander --config docs/fastfetch-demo.jsonc
+   ```
 
 ## Sprite guidelines
 
-- Size: at most 64 × 64 pixels. Around 40–60 wide and 34–46 tall looks best;
-  two pixel rows become one terminal line.
-- Use a dark outline color (around `#1d302d`) and two or three shades per
-  area: light on the top left, dark on the bottom right. Look at
-  `0001-bulbasaur` for the house style.
-- Face left, three-quarter view, standing on the bottom row.
-- Keep the palette small: 10–20 colors is plenty.
+- Aim for 24–36 pixels wide and 20–32 pixels tall. This leaves space for system
+  info in a split terminal. The file format supports up to 64 × 64 pixels.
+- Check the outline on light and dark backgrounds. Two pixel rows share one
+  terminal line, so make features like eyes and markings readable at that size.
+- Use a small palette with two or three shades per area. Check the first three
+  entries for examples of a shared light direction and distinct silhouettes.
 
 ## `entry.json`
 
@@ -80,7 +83,7 @@ takes three small files and no Python knowledge.
 
 - [ ] Folder is named `NNNN-name` and matches `number` in `entry.json`.
 - [ ] `asciidex validate` passes.
-- [ ] Screenshot of the card is in the pull request.
+- [ ] Screenshot of the card or terminal output is in the pull request.
 - [ ] Art and description are my own work.
 
 ## Code changes
@@ -92,7 +95,8 @@ Run the tests before you push:
 PYTHONPATH=src python3 -m unittest discover -s tests
 ```
 
-The project has no runtime dependencies and should stay that way.
+Keep the package standard-library only. The optional `fetch` command uses
+Fastfetch when installed.
 
 ## Commit messages
 

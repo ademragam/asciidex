@@ -1,0 +1,22 @@
+{
+  "display": {
+    "color": { "keys": "#64846d", "title": "#64846d" }
+  },
+  "modules": [
+    "break",
+    { "type": "custom", "format": "demo@mac" },
+    { "type": "custom", "format": "────────" },
+    { "type": "custom", "key": "OS", "format": "macOS 26.1 arm64" },
+    { "type": "custom", "key": "Host", "format": "MacBook Air" },
+    { "type": "custom", "key": "Kernel", "format": "Darwin 25.1.0" },
+    { "type": "custom", "key": "Uptime", "format": "3 hours, 42 mins" },
+    { "type": "custom", "key": "Packages", "format": "42 (brew)" },
+    { "type": "custom", "key": "Shell", "format": "zsh 5.9" },
+    { "type": "custom", "key": "Terminal", "format": "Ghostty" },
+    { "type": "custom", "key": "CPU", "format": "Apple M4 (10)" },
+    { "type": "custom", "key": "GPU", "format": "Apple M4 (10)" },
+    { "type": "custom", "key": "Memory", "format": "7.2 GiB / 16 GiB" },
+    { "type": "custom", "key": "Disk", "format": "116 GiB / 460 GiB" },
+    { "type": "custom", "key": "Battery", "format": "82%" }
+  ]
+}
