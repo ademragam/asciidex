@@ -11,6 +11,6 @@ indent_size = 4
 [*.{yml,yaml,json,md}]
 indent_size = 2
 
-# Art files: keep every space exactly where the artist put it.
-[src/asciidex/data/pokemon/**.txt]
+# Sprites: keep every pixel exactly where the artist put it.
+[src/asciidex/data/pokemon/**/sprite.txt]
 trim_trailing_whitespace = false
