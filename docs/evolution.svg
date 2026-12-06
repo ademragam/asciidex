@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="882" height="294" viewBox="0 0 882 294">
+<svg xmlns="http://www.w3.org/2000/svg" width="882" height="324" viewBox="0 0 882 324">
 <rect width="100%" height="100%" rx="18" fill="#dce8df"/>
-<g font-family="ui-monospace, Menlo, Consolas, monospace">
+<circle cx="26" cy="24" r="6" fill="#ff5f57"/><circle cx="46" cy="24" r="6" fill="#febc2e"/><circle cx="66" cy="24" r="6" fill="#28c840"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" transform="translate(0 30)">
 <rect x="18" y="18" width="274" height="258" rx="10" fill="#f7faf4"/>
 <text x="34" y="48" font-size="17" fill="#42665a">#0001</text>
 <path d="M34 240h242" stroke="#ceddd1"/>
