@@ -1,0 +1,10 @@
+{
+  "number": 1,
+  "name": "Bulbasaur",
+  "category": "Seed",
+  "types": ["grass", "poison"],
+  "height_m": 0.7,
+  "weight_kg": 6.9,
+  "description": "Carries a plant bulb on its back from the day it hatches. The bulb soaks up sunlight and grows a little bigger every time it naps in the sun.",
+  "artist": "asciidex maintainers"
+}
