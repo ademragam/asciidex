@@ -1,7 +1,8 @@
 """Load and validate Pokédex entries from the data folder.
 
 Every entry lives in its own folder named ``<4-digit number>-<slug>`` and
-holds three files: ``entry.json``, ``art.txt`` and ``colors.txt``.
+holds two files: ``entry.json`` (facts and color palette) and ``sprite.txt``
+(the pixel art, one palette letter per pixel, ``.`` for transparent).
 """
 
 from __future__ import annotations
@@ -11,12 +12,15 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .palette import NO_COLOR, PALETTE, TYPE_COLORS
+from .palette import TYPE_COLORS
 
 DATA_DIR = Path(__file__).parent / "data" / "pokemon"
 FOLDER_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)$")
-MAX_WIDTH = 60
-MAX_HEIGHT = 30
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+FILES = {"entry.json", "sprite.txt"}
+TRANSPARENT = "."
+MAX_WIDTH = 64
+MAX_HEIGHT = 64
 REQUIRED_FIELDS = {
     "number": int,
     "name": str,
@@ -26,6 +30,7 @@ REQUIRED_FIELDS = {
     "weight_kg": (int, float),
     "description": str,
     "artist": str,
+    "palette": dict,
 }
 
 
@@ -40,40 +45,41 @@ class Entry:
     weight_kg: float
     description: str
     artist: str
-    art: tuple[str, ...]
-    colors: tuple[str, ...]
+    palette: dict[str, str]
+    sprite: tuple[str, ...]
 
     @property
     def width(self) -> int:
-        return max((len(line) for line in self.art), default=0)
+        return max((len(row) for row in self.sprite), default=0)
+
+    @property
+    def height(self) -> int:
+        return len(self.sprite)
 
 
 class DexError(ValueError):
     """Raised when an entry folder breaks the format."""
 
 
-def _read_lines(path: Path) -> tuple[str, ...]:
-    text = path.read_text(encoding="utf-8")
-    lines = [line.rstrip() for line in text.split("\n")]
-    while lines and not lines[-1]:
-        lines.pop()
-    return tuple(lines)
+def read_sprite(path: Path) -> tuple[str, ...]:
+    """Read sprite rows, padded to equal width, without empty trailing rows."""
+    rows = [row.rstrip() for row in path.read_text(encoding="utf-8").split("\n")]
+    while rows and not rows[-1].strip(TRANSPARENT):
+        rows.pop()
+    width = max((len(r) for r in rows), default=0)
+    return tuple(r.ljust(width, TRANSPARENT) for r in rows)
 
 
 def validate_folder(folder: Path) -> list[str]:
     """Return every problem found in one entry folder (empty if valid)."""
-    problems: list[str] = []
     match = FOLDER_RE.match(folder.name)
     if not match:
         return [f"folder name must look like 0001-bulbasaur, got {folder.name!r}"]
 
     files = {p.name for p in folder.iterdir()}
-    for name in ("entry.json", "art.txt", "colors.txt"):
-        if name not in files:
-            problems.append(f"missing {name}")
-    extra = files - {"entry.json", "art.txt", "colors.txt"}
-    if extra:
-        problems.append(f"unexpected files: {', '.join(sorted(extra))}")
+    problems = [f"missing {name}" for name in sorted(FILES - files)]
+    if files - FILES:
+        problems.append(f"unexpected files: {', '.join(sorted(files - FILES))}")
     if problems:
         return problems
 
@@ -102,36 +108,35 @@ def validate_folder(folder: Path) -> list[str]:
             problems.append(f"entry.json: unknown type {t!r}")
     if meta["height_m"] <= 0 or meta["weight_kg"] <= 0:
         problems.append("entry.json: height_m and weight_kg must be greater than 0")
-    if any("TODO" in str(v) for v in meta.values()) or meta["artist"] == "your GitHub handle":
+    texts = [meta[k] for k in ("name", "category", "description", "artist")]
+    if any("TODO" in t for t in texts) or meta["artist"] == "your GitHub handle":
         problems.append("entry.json: replace the placeholder values from the scaffold")
     if len(meta["description"]) > 240:
         problems.append("entry.json: description is longer than 240 characters")
 
-    art = _read_lines(folder / "art.txt")
-    colors = _read_lines(folder / "colors.txt")
-    if not art:
-        problems.append("art.txt is empty")
-    if len(art) > MAX_HEIGHT:
-        problems.append(f"art.txt is taller than {MAX_HEIGHT} lines")
-    for i, line in enumerate(art, 1):
-        if len(line) > MAX_WIDTH:
-            problems.append(f"art.txt line {i} is wider than {MAX_WIDTH} columns")
-        if not line.isascii() or "\t" in line:
-            problems.append(f"art.txt line {i} must be plain ASCII without tabs")
-    if len(colors) > len(art):
-        problems.append("colors.txt has more lines than art.txt")
-    for i, line in enumerate(colors, 1):
-        bad = sorted({c for c in line if c not in PALETTE and c not in NO_COLOR})
+    palette = meta["palette"]
+    for key, value in palette.items():
+        if len(key) != 1 or key in (TRANSPARENT, " "):
+            problems.append(f"palette: key {key!r} must be one character other than '.'")
+        if not isinstance(value, str) or not HEX_RE.match(value):
+            problems.append(f"palette: {key!r} must be a color like #5cba4c")
+
+    sprite = read_sprite(folder / "sprite.txt")
+    if not sprite or not any(r.strip(TRANSPARENT) for r in sprite):
+        problems.append("sprite.txt has no pixels")
+    if len(sprite) > MAX_HEIGHT:
+        problems.append(f"sprite.txt is taller than {MAX_HEIGHT} rows")
+    if sprite and len(sprite[0]) > MAX_WIDTH:
+        problems.append(f"sprite.txt is wider than {MAX_WIDTH} columns")
+    used = set()
+    for i, row in enumerate(sprite, 1):
+        bad = sorted({c for c in row if c != TRANSPARENT and c not in palette})
         if bad:
-            problems.append(f"colors.txt line {i} uses unknown color codes {bad}")
-    for i, line in enumerate(art, 1):
-        mask = colors[i - 1] if i <= len(colors) else ""
-        for col, ch in enumerate(line):
-            if ch != " " and (col >= len(mask) or mask[col] in NO_COLOR):
-                problems.append(
-                    f"colors.txt line {i}, column {col + 1}: no color for {ch!r}"
-                )
-                break
+            problems.append(f"sprite.txt row {i} uses letters missing from the palette: {bad}")
+        used.update(row)
+    unused = sorted(set(palette) - used)
+    if unused:
+        problems.append(f"palette: unused colors {unused}")
     return problems
 
 
@@ -150,8 +155,8 @@ def load_entry(folder: Path) -> Entry:
         weight_kg=float(meta["weight_kg"]),
         description=meta["description"],
         artist=meta["artist"],
-        art=_read_lines(folder / "art.txt"),
-        colors=_read_lines(folder / "colors.txt"),
+        palette=dict(meta["palette"]),
+        sprite=read_sprite(folder / "sprite.txt"),
     )
 
 

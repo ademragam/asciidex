@@ -2,9 +2,26 @@
   "number": 1,
   "name": "Bulbasaur",
   "category": "Seed",
-  "types": ["grass", "poison"],
+  "types": [
+    "grass",
+    "poison"
+  ],
   "height_m": 0.7,
   "weight_kg": 6.9,
   "description": "Carries a plant bulb on its back from the day it hatches. The bulb soaks up sunlight and grows a little bigger every time it naps in the sun.",
-  "artist": "asciidex maintainers"
+  "artist": "asciidex maintainers",
+  "palette": {
+    "G": "#2e7c3c",
+    "S": "#2b6a61",
+    "T": "#3b8f81",
+    "c": "#a9f2d6",
+    "e": "#6d1717",
+    "g": "#5cba4c",
+    "k": "#1d302d",
+    "l": "#a4e86c",
+    "m": "#c4486a",
+    "r": "#e3393f",
+    "t": "#68cbb0",
+    "w": "#ffffff"
+  }
 }

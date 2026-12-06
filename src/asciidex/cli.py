@@ -9,26 +9,31 @@ import sys
 
 from . import __version__
 from .dex import DATA_DIR, entry_folders, find, load_all, validate_folder
-from .render import BORDERS, card, logo, plain, table
+from .render import BORDERS, Style, card, logo, plain, table
 
 
-def use_color(flag: str) -> bool:
+def pick_style(flag: str) -> Style:
+    """Choose truecolor, 256 colors or no color for this terminal."""
+    if flag in ("truecolor", "256"):
+        return Style(flag)
     if flag == "always":
-        return True
-    if flag == "never" or os.environ.get("NO_COLOR"):
-        return False
-    return sys.stdout.isatty()
+        flag = "auto"
+    elif flag == "never" or os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+        return Style("none")
+    deep = os.environ.get("COLORTERM", "").lower() in ("truecolor", "24bit")
+    return Style("truecolor" if deep else "256")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="asciidex",
-        description="A community-made Pokédex of colored ASCII art for your terminal.",
+        description="A community-made Pokédex of pixel art for your terminal.",
     )
     parser.add_argument("--version", action="version", version=f"asciidex {__version__}")
-    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    parser.add_argument("--color", default="auto",
+                        choices=("auto", "always", "truecolor", "256", "never"))
     parser.add_argument("--border", choices=sorted(BORDERS), default="round")
-    parser.add_argument("--plain", action="store_true", help="print only the art, no card")
+    parser.add_argument("--plain", action="store_true", help="print only the sprite, no card")
     sub = parser.add_subparsers(dest="command")
 
     show = sub.add_parser("show", help="show one Pokémon by name or number")
@@ -60,15 +65,15 @@ def validate() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    color = use_color(args.color)
+    style = pick_style(args.color)
 
     if args.command == "validate":
         return validate()
 
     entries = load_all()
     if args.command == "list":
-        print(logo(color) + "\n")
-        print(table(entries, color))
+        print(logo(style) + "\n")
+        print(table(entries, style))
         print(f"\n  {len(entries)} Pokémon caught so far. Add the next one: CONTRIBUTING.md")
         return 0
 
@@ -81,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         entry = random.choice(entries)
 
-    print(plain(entry, color) if args.plain else card(entry, color, args.border))
+    print(plain(entry, style) if args.plain else card(entry, style, args.border))
     return 0
 
 

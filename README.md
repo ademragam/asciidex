@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>A community-made Pokédex of colored ASCII art, right in your terminal.</b><br>
-  One folder per Pokémon. Zero dependencies. Every entry drawn by a contributor.
+  <b>A community-made Pokédex of pixel art, right in your terminal.</b><br>
+  One folder per Pokémon. Zero dependencies. Every sprite drawn by a contributor.
 </p>
 
 <p align="center">
@@ -17,15 +17,20 @@
 ---
 
 <p align="center">
-  <img src="docs/bulbasaur.svg" alt="asciidex show bulbasaur" width="32%">
-  <img src="docs/ivysaur.svg" alt="asciidex show ivysaur" width="32%">
-  <img src="docs/venusaur.svg" alt="asciidex show venusaur" width="32%">
+  <img src="docs/bulbasaur.svg" alt="asciidex show bulbasaur" width="560">
+</p>
+
+<p align="center">
+  <img src="docs/ivysaur.svg" alt="asciidex show ivysaur" width="49%">
+  <img src="docs/venusaur.svg" alt="asciidex show venusaur" width="49%">
 </p>
 
 ## Why
 
 Your terminal deserves a companion. `asciidex` prints a framed Pokédex card
-with hand-drawn, colored ASCII art, type badges and a short entry. Put it in
+with a hand-drawn pixel-art sprite, type badges and a short entry. Sprites are
+drawn with half-block characters, so every terminal cell shows two pixels in
+full color. Put it in
 your shell startup and meet a different Pokémon every time you open a tab.
 
 The art is the project: every Pokémon is drawn by someone from the community
@@ -55,9 +60,10 @@ asciidex random              # a random Pokémon card
 asciidex show bulbasaur      # by name
 asciidex show 3              # by Pokédex number
 asciidex list                # everything in the dex
-asciidex --plain random      # art only, no card
+asciidex --plain random      # sprite only, no card
 asciidex --border double show 2
-asciidex --border ascii show 1   # for terminals without Unicode
+asciidex --border ascii show 1   # plain frame characters
+asciidex --color 256 show 1      # for terminals without truecolor
 asciidex --color never show 1    # also honours NO_COLOR
 ```
 
@@ -79,21 +85,35 @@ command -v asciidex >/dev/null && asciidex random
 Want #0004? Open a [claim issue](../../issues/new?template=claim-pokemon.yml)
 so nobody draws it twice, then follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Try it in 10 seconds
+
+```sh
+git clone https://github.com/ademragam/asciidex && cd asciidex
+PYTHONPATH=src python3 -m asciidex show bulbasaur
+```
+
 ## How an entry works
 
 ```
 src/asciidex/data/pokemon/0001-bulbasaur/
-├── entry.json   # name, number, types, size, a short description, artist
-├── art.txt      # the drawing, plain ASCII
-└── colors.txt   # same shape as art.txt, one color letter per character
+├── entry.json   # name, number, types, size, description, artist, palette
+└── sprite.txt   # the pixel art: one palette letter per pixel, "." is transparent
 ```
 
-`colors.txt` is a paint layer: each letter colors the character at the same
-spot in `art.txt`.
-
 ```
-art.txt      (@)        colors.txt   krk
-              '                       w
+sprite.txt                 entry.json
+..kkk..                    "palette": {
+.kgggk.                      "k": "#1d302d",
+kgglggk                      "g": "#5cba4c",
+                             "l": "#a4e86c"
+                           }
+```
+
+Draw `sprite.txt` by hand in any text editor, or draw in a pixel editor
+(Piskel, Aseprite, LibreSprite) and convert your PNG automatically:
+
+```sh
+python3 scripts/png_to_sprite.py my-drawing.png src/asciidex/data/pokemon/0004-charmander
 ```
 
 CI runs `asciidex validate` on every pull request, so a mistake shows up as a
@@ -111,7 +131,7 @@ PYTHONPATH=src python3 scripts/render_svg.py show bulbasaur docs/bulbasaur.svg
 
 asciidex is an unofficial fan project and is not affiliated with, endorsed or
 sponsored by Nintendo, Game Freak or The Pokémon Company. Pokémon and Pokémon
-character names are trademarks of their respective owners. All ASCII art and
+character names are trademarks of their respective owners. All sprites and
 descriptions in this repository are original works by their contributors.
 
 ## License

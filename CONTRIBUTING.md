@@ -13,11 +13,17 @@ takes three small files and no Python knowledge.
    python3 scripts/new_entry.py 4 charmander
    ```
    This creates `src/asciidex/data/pokemon/0004-charmander/` with starter files.
-3. **Draw `art.txt`.** Plain ASCII only (no tabs, no Unicode), at most
-   60 columns wide and 30 lines tall. Around 40 × 16 looks best on a card.
-4. **Paint `colors.txt`.** Copy `art.txt`, then replace every character with a
-   color letter from the palette below. Spaces and `.` mean "no color".
-   Every visible character in `art.txt` needs a color.
+3. **Draw the sprite.** Pick one way:
+   - **Pixel editor (easiest):** draw in Piskel, Aseprite or LibreSprite on a
+     transparent background, export a PNG and convert it:
+     ```sh
+     python3 scripts/png_to_sprite.py charmander.png src/asciidex/data/pokemon/0004-charmander
+     ```
+     Exported at 4x? Add `--scale 4`. The script writes `sprite.txt` and the
+     palette in `entry.json`.
+   - **By hand:** edit `sprite.txt` in a text editor. One letter per pixel,
+     `.` for transparent, every letter defined in the `palette`.
+4. **Fill in `entry.json`** (see below).
 5. **Check it and open a pull request.**
    ```sh
    PYTHONPATH=src python3 -m asciidex validate
@@ -25,19 +31,15 @@ takes three small files and no Python knowledge.
    ```
    Paste a screenshot of the card into the pull request.
 
-## The palette
+## Sprite guidelines
 
-| Code | Color       | Code | Color       | Code | Color        |
-| ---- | ----------- | ---- | ----------- | ---- | ------------ |
-| `k`  | dark gray   | `o`  | orange      | `t`  | teal         |
-| `w`  | white       | `y`  | yellow      | `T`  | dark teal    |
-| `s`  | light gray  | `n`  | brown       | `b`  | light blue   |
-| `r`  | red         | `g`  | light green | `B`  | blue         |
-| `R`  | dark red    | `G`  | green       | `p`  | pink         |
-| `m`  | lilac       | `P`  | purple      |      |              |
-
-Need a color that is missing? Open an issue first: a small shared palette keeps
-the whole dex looking consistent.
+- Size: at most 64 × 64 pixels. Around 40–60 wide and 34–46 tall looks best;
+  two pixel rows become one terminal line.
+- Use a dark outline color (around `#1d302d`) and two or three shades per
+  area: light on the top left, dark on the bottom right. Look at
+  `0001-bulbasaur` for the house style.
+- Face left, three-quarter view, standing on the bottom row.
+- Keep the palette small: 10–20 colors is plenty.
 
 ## `entry.json`
 
@@ -50,19 +52,25 @@ the whole dex looking consistent.
   "height_m": 0.6,
   "weight_kg": 8.5,
   "description": "One to three sentences, max 240 characters.",
-  "artist": "your-github-handle"
+  "artist": "your-github-handle",
+  "palette": {
+    "k": "#1d302d",
+    "o": "#f28a3a"
+  }
 }
 ```
 
 - `types`: one or two of `normal fire water grass electric ice fighting poison
   ground flying psychic bug rock ghost dragon dark steel fairy`.
+- `palette`: one character per color (anything except `.`), hex colors.
 - `description`: **write it in your own words.** Do not copy official Pokédex
   text or text from wikis; pull requests with copied text are closed.
 
 ## Art rules
 
-- Draw it yourself. No traced or converted images, no image-to-ASCII tools,
-  no art copied from other sites.
+- Draw it yourself. No traced or converted official artwork, no game sprites,
+  no art copied from other sites. `png_to_sprite.py` is for your own
+  drawings only.
 - Keep it friendly; this ends up in people's terminals at work.
 - One Pokémon per pull request, so reviews stay quick.
 - Improving an existing entry is welcome. Keep the original artist and add
