@@ -1,14 +1,19 @@
-"""Turn entries into framed, colored terminal output."""
+"""Turn entries into framed, colored terminal output.
+
+Sprites are drawn with half blocks: one terminal cell shows two pixels,
+the upper one as the foreground of ``▀`` and the lower one as its background.
+"""
 
 from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass
 
-from .dex import Entry
-from .palette import NO_COLOR, PALETTE, TYPE_COLORS
+from .dex import TRANSPARENT, Entry
+from .palette import TYPE_COLORS, hex_to_rgb, rgb_to_256
 
 RESET = "\x1b[0m"
+COLOR_MODES = ("truecolor", "256", "none")
 
 LOGO = (
     "                   _  _      _",
@@ -17,7 +22,9 @@ LOGO = (
     r"| (_| |\__ \| (__ | || || (_| ||  __/ >  <",
     r" \__,_||___/ \___||_||_| \__,_| \___|/_/\_\ ",
 )
-LOGO_GRADIENT = (46, 47, 48, 49, 50, 51)
+LOGO_GRADIENT = ("#a4e86c", "#7fd46a", "#5fc08a", "#58b3a8", "#5aa0c8")
+MUTED = "#7a828e"
+TEXT = "#e6e9ef"
 
 
 @dataclass(frozen=True)
@@ -39,19 +46,23 @@ BORDERS = {
 }
 
 
-def fg(code: int, text: str, color: bool) -> str:
-    return f"\x1b[38;5;{code}m{text}{RESET}" if color else text
+@dataclass(frozen=True)
+class Style:
+    mode: str = "truecolor"
 
+    def _code(self, layer: int, color: str) -> str:
+        r, g, b = hex_to_rgb(color)
+        if self.mode == "truecolor":
+            return f"{layer};2;{r};{g};{b}"
+        return f"{layer};5;{rgb_to_256(r, g, b)}"
 
-def bold(text: str, color: bool) -> str:
-    return f"\x1b[1m{text}{RESET}" if color else text
-
-
-def badge(type_name: str, color: bool) -> str:
-    label = f" {type_name.upper()} "
-    if not color:
-        return f"[{type_name.upper()}]"
-    return f"\x1b[1;38;5;255;48;5;{TYPE_COLORS[type_name]}m{label}{RESET}"
+    def paint(self, text: str, fg: str | None = None, bg: str | None = None,
+              bold: bool = False) -> str:
+        if self.mode == "none" or not text:
+            return text
+        codes = (["1"] if bold else []) + ([self._code(38, fg)] if fg else [])
+        codes += [self._code(48, bg)] if bg else []
+        return f"\x1b[{';'.join(codes)}m{text}{RESET}" if codes else text
 
 
 def visible_len(text: str) -> int:
@@ -65,80 +76,94 @@ def visible_len(text: str) -> int:
     return out
 
 
-def colorize_art(entry: Entry, color: bool) -> list[str]:
+def sprite_lines(entry: Entry, style: Style) -> list[str]:
+    """Render the sprite with half blocks, two pixel rows per line."""
+    rows = list(entry.sprite)
+    if len(rows) % 2:
+        rows.append(TRANSPARENT * entry.width)
+    color = entry.palette
     lines = []
-    for row, line in enumerate(entry.art):
-        if not color:
-            lines.append(line)
-            continue
-        mask = entry.colors[row] if row < len(entry.colors) else ""
-        out, current = [], None
-        for col, ch in enumerate(line):
-            code = mask[col] if col < len(mask) else " "
-            want = None if ch == " " or code in NO_COLOR else PALETTE[code]
-            if want != current and ch != " ":
-                out.append(RESET if want is None else f"\x1b[38;5;{want}m")
-                current = want
-            out.append(ch)
-        if current is not None:
-            out.append(RESET)
-        lines.append("".join(out))
+    for y in range(0, len(rows), 2):
+        line = []
+        for top, bottom in zip(rows[y], rows[y + 1]):
+            if top == TRANSPARENT and bottom == TRANSPARENT:
+                line.append(" ")
+            elif style.mode == "none":
+                line.append("█" if top != TRANSPARENT and bottom != TRANSPARENT
+                            else "▀" if top != TRANSPARENT else "▄")
+            elif bottom == TRANSPARENT:
+                line.append(style.paint("▀", fg=color[top]))
+            elif top == TRANSPARENT:
+                line.append(style.paint("▄", fg=color[bottom]))
+            else:
+                line.append(style.paint("▀", fg=color[top], bg=color[bottom]))
+        lines.append("".join(line))
     return lines
 
 
-def logo(color: bool = True) -> str:
-    rows = []
-    for i, line in enumerate(LOGO):
-        rows.append(fg(LOGO_GRADIENT[i % len(LOGO_GRADIENT)], line.rstrip(), color))
-    return "\n".join(rows)
+def badge(type_name: str, style: Style) -> str:
+    if style.mode == "none":
+        return f"[{type_name.upper()}]"
+    return style.paint(f" {type_name.upper()} ", fg="#ffffff",
+                       bg=TYPE_COLORS[type_name], bold=True)
 
 
-def card(entry: Entry, color: bool = True, border: str = "round") -> str:
-    """Render one Pokédex card: header, art, stats and description."""
+def logo(style: Style) -> str:
+    return "\n".join(
+        style.paint(line.rstrip(), fg=LOGO_GRADIENT[i % len(LOGO_GRADIENT)], bold=True)
+        for i, line in enumerate(LOGO)
+    )
+
+
+def card(entry: Entry, style: Style, border: str = "round") -> str:
+    """Render one Pokédex card: sprite on top, facts below."""
     b = BORDERS[border]
-    inner = max(entry.width, 44) + 4
+    accent = TYPE_COLORS[entry.types[0]]
+    inner = max(entry.width, 52) + 6
+
+    def edge(text: str) -> str:
+        return style.paint(text, fg=accent)
 
     def row(content: str = "") -> str:
         pad = inner - visible_len(content)
-        return f"{fg(240, b.v, color)}{content}{' ' * pad}{fg(240, b.v, color)}"
+        return f"{edge(b.v)}{content}{' ' * max(pad, 0)}{edge(b.v)}"
 
-    def rule(left: str, right: str) -> str:
-        return fg(240, left + b.h * inner + right, color)
+    def rule(left: str, right: str, label: str = "", label_right: str = "") -> str:
+        fill = inner - visible_len(label) - visible_len(label_right)
+        return edge(left) + label + edge(b.h * fill) + label_right + edge(right)
 
-    number = fg(245, f"#{entry.number:04d}", color)
-    name = bold(entry.name.upper(), color)
-    badges = " ".join(badge(t, color) for t in entry.types)
-    left = f"  {number}  {name}"
-    gap = inner - visible_len(left) - visible_len(badges) - 2
-    header = f"{left}{' ' * max(gap, 1)}{badges}  "
+    number = style.paint(f" Nº {entry.number:04d} ", fg=TEXT, bold=True)
+    badges = " ".join(badge(t, style) for t in entry.types)
+    top = rule(b.tl, b.tr, edge(b.h) + number, " " + badges + " " + edge(b.h))
 
-    art_pad = (inner - entry.width) // 2
-    art = [row(" " * art_pad + line) for line in colorize_art(entry, color)]
+    pad = (inner - entry.width) // 2
+    art = [row(" " * pad + line) for line in sprite_lines(entry, style)]
 
-    stats = (
-        f"  {entry.category} Pokémon"
-        f"  {fg(240, '·', color)}  {entry.height_m:.1f} m"
-        f"  {fg(240, '·', color)}  {entry.weight_kg:.1f} kg"
+    name = style.paint(entry.name.upper(), fg=TEXT, bold=True)
+    category = style.paint(f"{entry.category} Pokémon", fg=MUTED)
+    gap = inner - 4 - visible_len(name) - visible_len(category)
+    title = f"  {name}{' ' * gap}{category}  "
+    label = lambda text: style.paint(text, fg=MUTED)  # noqa: E731
+    facts = (f"  {label('Height')} {entry.height_m:.1f} m"
+             f"     {label('Weight')} {entry.weight_kg:.1f} kg")
+    desc = [row("  " + line) for line in textwrap.wrap(entry.description, inner - 4)]
+    credit = style.paint(f" art by {entry.artist} ", fg=MUTED)
+
+    return "\n".join(
+        [top, row()] + art + [row(), rule(b.lt, b.rt), row(title), row(facts), row()]
+        + desc + [row(), rule(b.bl, b.br, "", credit + edge(b.h))]
     )
-    desc = textwrap.wrap(entry.description, inner - 4)
-    credit = fg(240, f"  art by {entry.artist}", color)
-
-    parts = [rule(b.tl, b.tr), row(header), rule(b.lt, b.rt), row()]
-    parts += art
-    parts += [row(), rule(b.lt, b.rt), row(stats), row()]
-    parts += [row("  " + line) for line in desc]
-    parts += [row(), row(credit), rule(b.bl, b.br)]
-    return "\n".join(parts)
 
 
-def plain(entry: Entry, color: bool = True) -> str:
-    """Only the art, for shell greetings."""
-    return "\n".join(colorize_art(entry, color))
+def plain(entry: Entry, style: Style) -> str:
+    """Only the sprite, for shell greetings."""
+    return "\n".join(line.rstrip() for line in sprite_lines(entry, style))
 
 
-def table(entries: list[Entry], color: bool = True) -> str:
+def table(entries: list[Entry], style: Style) -> str:
     lines = []
     for e in entries:
-        badges = " ".join(badge(t, color) for t in e.types)
-        lines.append(f"  {fg(245, f'#{e.number:04d}', color)}  {e.name:<14} {badges}")
+        badges = " ".join(badge(t, style) for t in e.types)
+        number = style.paint(f"Nº {e.number:04d}", fg=MUTED)
+        lines.append(f"  {number}  {e.name:<14} {badges}")
     return "\n".join(lines)

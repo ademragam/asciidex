@@ -1,36 +1,34 @@
-"""Color palette shared by every colors.txt mask.
+"""Type colors and color helpers for the terminal."""
 
-Each character in a mask selects one color for the character at the same
-position in art.txt. Keep this table small: a short palette keeps the art
-consistent across contributors. Values are xterm-256 color indexes.
-"""
+from __future__ import annotations
 
-PALETTE: dict[str, int] = {
-    "k": 240,  # dark gray - outlines, shadows
-    "w": 255,  # white - eye shine, highlights
-    "s": 248,  # light gray
-    "r": 196,  # red
-    "R": 124,  # dark red
-    "o": 208,  # orange
-    "y": 220,  # yellow
-    "n": 130,  # brown
-    "g": 112,  # light green
-    "G": 28,   # green
-    "t": 79,   # teal
-    "T": 30,   # dark teal
-    "b": 75,   # light blue
-    "B": 26,   # blue
-    "p": 211,  # pink
-    "P": 165,  # purple
-    "m": 177,  # lilac
+TYPE_COLORS: dict[str, str] = {
+    "normal": "#a8a77a", "fire": "#ee8130", "water": "#6390f0", "grass": "#5fae3c",
+    "electric": "#e8c22a", "ice": "#74cec0", "fighting": "#c22e28", "poison": "#a33ea1",
+    "ground": "#d6b55a", "flying": "#9a87e6", "psychic": "#f95587", "bug": "#a6b91a",
+    "rock": "#b6a136", "ghost": "#735797", "dragon": "#6f35fc", "dark": "#705746",
+    "steel": "#9ea5b8", "fairy": "#d685ad",
 }
 
-# Characters that leave the art character uncolored (terminal default).
-NO_COLOR = {" ", "."}
 
-TYPE_COLORS: dict[str, int] = {
-    "normal": 145, "fire": 202, "water": 33, "grass": 70, "electric": 220,
-    "ice": 116, "fighting": 160, "poison": 134, "ground": 179, "flying": 147,
-    "psychic": 205, "bug": 106, "rock": 136, "ghost": 97, "dragon": 63,
-    "dark": 95, "steel": 109, "fairy": 218,
-}
+def hex_to_rgb(value: str) -> tuple[int, int, int]:
+    value = value.lstrip("#")
+    return int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
+
+
+def rgb_to_256(r: int, g: int, b: int) -> int:
+    """Nearest xterm-256 color, for terminals without truecolor."""
+    steps = (0, 95, 135, 175, 215, 255)
+
+    def nearest(v: int) -> int:
+        return min(range(6), key=lambda i: abs(steps[i] - v))
+
+    cube = 16 + 36 * nearest(r) + 6 * nearest(g) + nearest(b)
+    cube_rgb = (steps[nearest(r)], steps[nearest(g)], steps[nearest(b)])
+    gray_i = max(0, min(23, round((sum((r, g, b)) / 3 - 8) / 10)))
+    gray = 8 + gray_i * 10
+
+    def dist(c: tuple[int, int, int]) -> int:
+        return sum((a - b) ** 2 for a, b in zip(c, (r, g, b)))
+
+    return cube if dist(cube_rgb) <= dist((gray, gray, gray)) else 232 + gray_i
