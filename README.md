@@ -33,7 +33,7 @@ and added through a pull request. There are 1025 to go.
 
 ## Install
 
-Requires Python 3.9 or newer. No other dependencies.
+Requires Python 3.11 or newer. No other dependencies.
 
 ```sh
 pipx install git+https://github.com/ademragam/asciidex
