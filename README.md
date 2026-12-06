@@ -31,6 +31,13 @@ Run `asciidex fetch` for a random sprite. These commands use your existing
 Fastfetch configuration. `asciidex show bulbasaur` opens the Pokédex card and
 runs with Python alone.
 
+If [pokeget](https://github.com/talwat/pokeget-rs) is installed and your
+terminal supports truecolor, `asciidex fetch` draws the sprite with pokeget
+instead, so any Pokémon pokeget knows works, for example `asciidex fetch pikachu`.
+asciidex itself ships only community-drawn art; pokeget provides its own sprites
+on your machine. Use `--art asciidex` to always show the community art, or
+`--art pokeget` to require pokeget.
+
 Add this to `~/.zshrc` or `~/.bashrc` to see a random sprite and system info in
 each new interactive shell.
 
