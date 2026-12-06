@@ -1,0 +1,18 @@
+name: Bug report
+description: Something renders wrong or crashes.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and a screenshot if it is a rendering issue.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Terminal, OS and Python version
+      placeholder: "iTerm2 3.5, macOS 15, Python 3.12"
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+name: Claim a Pokémon
+description: Reserve a Pokémon you want to draw, so nobody draws it twice.
+title: "claim: #NNNN <name>"
+labels: ["claim", "new-pokemon"]
+body:
+  - type: input
+    id: pokemon
+    attributes:
+      label: Which Pokémon?
+      placeholder: "#0004 Charmander"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you start
+      options:
+        - label: I checked open issues and pull requests; nobody has claimed it yet.
+          required: true
+        - label: I will draw it myself and write the description in my own words.
+          required: true
+  - type: markdown
+    attributes:
+      value: Claims without a pull request after 14 days are released for others.
