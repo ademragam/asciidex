@@ -6,6 +6,7 @@ import argparse
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 
@@ -44,9 +45,34 @@ def build_parser() -> argparse.ArgumentParser:
     fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
+    fetch.add_argument(
+        "--art", choices=("auto", "pokeget", "asciidex"), default="auto",
+        help="sprite source: your installed pokeget, or asciidex's own art "
+             "(auto uses pokeget in truecolor terminals when it is installed)",
+    )
     sub.add_parser("list", help="list every Pokémon in the dex")
     sub.add_parser("validate", help="check every entry folder (used by CI)")
     return parser
+
+
+def pokeget_art(query: str | None) -> str | None:
+    """Draw a sprite with the user's own pokeget install, if there is one.
+
+    asciidex ships no game sprites. pokeget fetches its own art on the user's
+    machine, so this only hands its output to Fastfetch.
+    """
+    if shutil.which("pokeget") is None:
+        return None
+    try:
+        result = subprocess.run(
+            ["pokeget", query or "random", "--hide-name"],
+            capture_output=True, encoding="utf-8", timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0 or not result.stdout.strip():
+        return None
+    return result.stdout.rstrip("\n")
 
 
 def validate() -> int:
@@ -82,7 +108,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n  {len(entries)} Pokémon caught so far. Add the next one: CONTRIBUTING.md")
         return 0
 
-    if args.command in ("show", "fetch") and args.query is not None:
+    art = None
+    if args.command == "fetch" and not args.plain:
+        wants_pokeget = args.art == "pokeget" or (args.art == "auto" and style.mode == "truecolor")
+        if wants_pokeget:
+            art = pokeget_art(args.query)
+        if args.art == "pokeget" and art is None:
+            print("asciidex: pokeget is not installed or does not know "
+                  f"{args.query or 'that Pokémon'!r}.", file=sys.stderr)
+            return 1
+
+    if art is not None:
+        entry = None
+    elif args.command in ("show", "fetch") and args.query is not None:
         entry = find(args.query, entries)
         if entry is None:
             print(f"asciidex: no Pokémon called {args.query!r} yet - want to draw it?",
@@ -103,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         ])
         try:
             result = subprocess.run(
-                command, input=plain(entry, style) + "\n", encoding="utf-8",
+                command, input=(art if art is not None else plain(entry, style)) + "\n", encoding="utf-8",
                 stdout=subprocess.PIPE if no_color else None,
                 # Fastfetch should detect the calling shell past the Python wrapper.
                 env={**os.environ, "FFTS_IGNORE_PARENT": "1"},
