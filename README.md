@@ -42,10 +42,10 @@ fi
 
 ### Optional personal setup
 
-If you already use `pokeget`, try `asciidex fetch bulbasaur --art pokeget` to
-show a sprite from that installation. Explicitly choosing `--art auto` prefers
-`pokeget` in truecolor terminals and falls back to the community dex.
-[pokeget](https://github.com/talwat/pokeget-rs)
+If you already use [pokeget](https://github.com/talwat/pokeget-rs), try
+`asciidex fetch bulbasaur --art pokeget` to show a sprite from that installation.
+Explicitly choosing `--art auto` prefers `pokeget` in truecolor terminals and
+falls back to the community dex.
 
 ## Commands
 
