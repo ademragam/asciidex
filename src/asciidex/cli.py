@@ -46,9 +46,9 @@ def build_parser() -> argparse.ArgumentParser:
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
     fetch.add_argument(
-        "--art", choices=("auto", "pokeget", "asciidex"), default="auto",
-        help="sprite source: your installed pokeget, or asciidex's own art "
-             "(auto uses pokeget in truecolor terminals when it is installed)",
+        "--art", choices=("asciidex", "pokeget", "auto"), default="asciidex",
+        help="sprite source (default: asciidex community art). "
+             "With auto, prefer an installed pokeget in truecolor terminals.",
     )
     sub.add_parser("list", help="list every Pokémon in the dex")
     sub.add_parser("validate", help="check every entry folder (used by CI)")
@@ -123,8 +123,12 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command in ("show", "fetch") and args.query is not None:
         entry = find(args.query, entries)
         if entry is None:
-            print(f"asciidex: no Pokémon called {args.query!r} yet - want to draw it?",
-                  file=sys.stderr)
+            print(
+                f"asciidex: no Pokémon called {args.query!r} in the community dex.\n"
+                "Claim it to contribute a sprite: "
+                "https://github.com/ademragam/asciidex/issues/new?template=claim-pokemon.yml",
+                file=sys.stderr,
+            )
             return 1
     else:
         entry = random.choice(entries)

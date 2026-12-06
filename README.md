@@ -27,16 +27,9 @@ from the project directory.
 ## Show your system info with a sprite
 
 Run `asciidex fetch ivysaur` or `asciidex fetch venusaur` to try the other two.
-Run `asciidex fetch` for a random sprite. These commands use your existing
-Fastfetch configuration. `asciidex show bulbasaur` opens the Pokédex card and
-runs with Python alone.
-
-If [pokeget](https://github.com/talwat/pokeget-rs) is installed and your
-terminal supports truecolor, `asciidex fetch` draws the sprite with pokeget
-instead, so any Pokémon pokeget knows works, for example `asciidex fetch pikachu`.
-asciidex itself ships only community-drawn art; pokeget provides its own sprites
-on your machine. Use `--art asciidex` to always show the community art, or
-`--art pokeget` to require pokeget.
+Run `asciidex fetch` to pick a random sprite from the community dex. Fastfetch
+supplies the system details using your existing configuration. `asciidex show
+bulbasaur` opens the Pokédex card and runs with Python alone.
 
 Add this to `~/.zshrc` or `~/.bashrc` to see a random sprite and system info in
 each new interactive shell.
@@ -46,6 +39,13 @@ if [[ $- == *i* && -t 1 ]] && command -v asciidex >/dev/null && command -v fastf
   asciidex fetch
 fi
 ```
+
+### Optional personal setup
+
+If you already use [pokeget](https://github.com/talwat/pokeget-rs), try
+`asciidex fetch bulbasaur --art pokeget` to show a sprite from that installation.
+Explicitly choosing `--art auto` prefers `pokeget` in truecolor terminals and
+falls back to the community dex.
 
 ## Commands
 
@@ -61,6 +61,7 @@ fi
 
 ## Draw the next entry
 
+Each new entry appears in `asciidex list` and can be shown with `asciidex fetch`.
 Pick a Pokémon to add and submit one entry per pull request. Each entry pairs a
 `sprite.txt` pixel grid with an `entry.json` palette and original Pokédex text.
 [Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) ·
@@ -71,8 +72,9 @@ Pick a Pokémon to add and submit one entry per pull request. Each entry pairs a
   <img src="docs/evolution.svg" alt="The Bulbasaur, Ivysaur and Venusaur sprites from asciidex" width="882">
 </picture>
 
-These commands validate entries, run the tests and rebuild both previews. The
-terminal preview uses sample system data and requires Fastfetch to regenerate.
+These commands validate entries, run the tests and rebuild both previews with
+community sprites. The terminal preview uses sample system data and requires
+Fastfetch to regenerate.
 
 ```sh
 PYTHONPATH=src python3 -m asciidex validate
