@@ -162,17 +162,23 @@ class CliTest(unittest.TestCase):
             with self.subTest(argv=argv):
                 self.assertEqual(main(argv), 0)
 
-    def test_unknown_pokemon_fails(self):
+    def test_unknown_pokemon_links_to_the_claim_template(self):
         for command in ("show", "fetch"):
-            with self.subTest(command=command):
+            with self.subTest(command=command), redirect_stderr(StringIO()) as errors:
                 self.assertEqual(main([command, "missingno"]), 1)
+                self.assertIn(
+                    "https://github.com/ademragam/asciidex/issues/new?template=claim-pokemon.yml",
+                    errors.getvalue(),
+                )
 
-    @patch("asciidex.cli.shutil.which", return_value=None)
+    @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
     @patch("asciidex.cli.subprocess.run")
-    def test_fetch_passes_selected_sprite_and_color_to_fastfetch(self, run, which):
+    def test_fetch_defaults_to_community_art_even_with_pokeget_installed(self, run, which):
         run.return_value.returncode = 0
         entry = find("3", load_all())
         self.assertEqual(main(["--color", "truecolor", "fetch", "3", "--config", "demo.jsonc"]), 0)
+        which.assert_not_called()
+        run.assert_called_once()
         command = run.call_args.args[0]
         self.assertEqual(command[:3], ["fastfetch", "--config", "demo.jsonc"])
         self.assertEqual(command[-2:], ["--pipe", "false"])
@@ -199,12 +205,12 @@ class CliTest(unittest.TestCase):
 
     @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
     @patch("asciidex.cli.subprocess.run")
-    def test_fetch_uses_installed_pokeget_art_in_truecolor(self, run, which):
+    def test_fetch_uses_installed_pokeget_art_when_auto_is_selected(self, run, which):
         pokeget = type("Done", (), {"returncode": 0, "stdout": "\x1b[38;2;1;2;3m▄\x1b[0m\n"})()
         fastfetch = type("Done", (), {"returncode": 0})()
         run.side_effect = [pokeget, fastfetch]
         # Pikachu is not in the dex, but pokeget can draw it.
-        self.assertEqual(main(["--color", "truecolor", "fetch", "pikachu"]), 0)
+        self.assertEqual(main(["--color", "truecolor", "fetch", "pikachu", "--art", "auto"]), 0)
         self.assertEqual(run.call_args_list[0].args[0], ["pokeget", "pikachu", "--hide-name"])
         self.assertEqual(run.call_args_list[1].args[0][0], "fastfetch")
         self.assertEqual(run.call_args_list[1].kwargs["input"], "\x1b[38;2;1;2;3m▄\x1b[0m\n")
@@ -216,14 +222,15 @@ class CliTest(unittest.TestCase):
         fastfetch = type("Done", (), {"returncode": 0})()
         run.side_effect = [failed, fastfetch]
         entry = find("bulbasaur", load_all())
-        self.assertEqual(main(["--color", "truecolor", "fetch", "bulbasaur"]), 0)
+        self.assertEqual(main(["--color", "truecolor", "fetch", "bulbasaur", "--art", "auto"]), 0)
         self.assertEqual(run.call_args_list[1].kwargs["input"], plain(entry, Style("truecolor")) + "\n")
 
     @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
     @patch("asciidex.cli.subprocess.run")
     def test_fetch_keeps_own_art_outside_truecolor_and_when_asked(self, run, which):
         run.return_value.returncode = 0
-        for argv in (["--color", "256", "fetch", "1"], ["--color", "truecolor", "fetch", "1", "--art", "asciidex"]):
+        for color, art in (("256", "auto"), ("truecolor", "asciidex")):
+            argv = ["--color", color, "fetch", "1", "--art", art]
             with self.subTest(argv=argv):
                 run.reset_mock()
                 self.assertEqual(main(argv), 0)
