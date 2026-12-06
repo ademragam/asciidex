@@ -47,6 +47,14 @@ def spans(line: str):
         pos = m.end()
 
 
+def window_controls(*, x: float, y: float, r: float, gap: float) -> str:
+    """Red, yellow and green macOS-style window buttons, left to right."""
+    return "".join(
+        f'<circle cx="{x + i * gap:g}" cy="{y:g}" r="{r:g}" fill="{color}"/>'
+        for i, color in enumerate(("#ff5f57", "#febc2e", "#28c840"))
+    )
+
+
 def to_svg(text: str, *, dark: bool = True, prompt: str = "") -> str:
     lines = text.split("\n")
     cols = max(len(prompt), *(len(ANSI.sub("", line)) for line in lines))
@@ -58,9 +66,7 @@ def to_svg(text: str, *, dark: bool = True, prompt: str = "") -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}">',
         f'<rect width="100%" height="100%" rx="10" fill="{bg_default}"/>',
-        '<circle cx="20" cy="17" r="5" fill="#ff5f57"/>'
-        '<circle cx="36" cy="17" r="5" fill="#febc2e"/>'
-        '<circle cx="52" cy="17" r="5" fill="#28c840"/>',
+        window_controls(x=20, y=17, r=5, gap=16),
         '<g font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" '
         'shape-rendering="crispEdges">',
     ]
@@ -103,11 +109,14 @@ def gallery(entries: list[Entry], *, dark: bool) -> str:
     scale = min(6, (panel - 32) // max(entry.width for entry in entries),
                 164 // max(entry.height for entry in entries))
     width = 24 + len(entries) * (panel + 12)
+    bar = 30  # title bar with window buttons above the panels
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="294" '
-        f'viewBox="0 0 {width} 294">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{294 + bar}" '
+        f'viewBox="0 0 {width} {294 + bar}">',
         f'<rect width="100%" height="100%" rx="18" fill="{frame}"/>',
-        '<g font-family="ui-monospace, Menlo, Consolas, monospace">',
+        window_controls(x=26, y=24, r=6, gap=20),
+        f'<g font-family="ui-monospace, Menlo, Consolas, monospace" '
+        f'transform="translate(0 {bar})">',
     ]
     for index, entry in enumerate(entries):
         x = 18 + index * (panel + 12)
