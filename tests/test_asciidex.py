@@ -148,6 +148,13 @@ class PngToSpriteTest(unittest.TestCase):
         self.assertEqual(palette, {"k": "#ff0000", "w": "#00ff00"})
 
 
+class RepoTest(unittest.TestCase):
+    def test_agent_instructions_are_identical(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertEqual(agents, claude, "AGENTS.md and CLAUDE.md must stay identical")
+
+
 class CliTest(unittest.TestCase):
     def test_commands_exit_cleanly(self):
         for argv in (["list"], ["show", "3"], ["random"], ["--plain", "show", "2"],
