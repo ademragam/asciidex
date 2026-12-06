@@ -25,10 +25,10 @@ tests/            # unittest, no third-party packages
 docs/             # README SVG previews and fastfetch-demo.jsonc
 ```
 
-`asciidex fetch` pipes a sprite into Fastfetch. With `--art auto` (default) it
-uses the user's installed pokeget in truecolor terminals and falls back to the
-community sprites. Fastfetch and pokeget are optional external tools, never
-bundled.
+`asciidex fetch` pipes a community sprite into Fastfetch by default. Explicit
+`--art pokeget` uses the user's installed pokeget. Explicit `--art auto` prefers
+it in truecolor terminals and falls back to community sprites. Fastfetch and
+pokeget are optional external tools.
 
 ## Commands
 

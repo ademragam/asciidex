@@ -149,7 +149,7 @@ def main(argv: list[str]) -> int:
         config = Path(__file__).resolve().parents[1] / "docs" / "fastfetch-demo.jsonc"
         lines = subprocess.run(
             [sys.executable, "-m", "asciidex", "--color", "truecolor", "fetch", "bulbasaur",
-             "--config", str(config)],
+             "--art", "asciidex", "--config", str(config)],
             check=True, capture_output=True, encoding="utf-8",
         ).stdout.splitlines()
         while lines and not ANSI.sub("", lines[-1]).strip():
