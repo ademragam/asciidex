@@ -1,0 +1,10 @@
+{
+  "number": 3,
+  "name": "Venusaur",
+  "category": "Seed",
+  "types": ["grass", "poison"],
+  "height_m": 2.0,
+  "weight_kg": 100.0,
+  "description": "A huge flower crowns its back, spread wide to catch as much light as possible. It rests in sunny spots, and its calm, fragrant presence is said to soothe anyone nearby.",
+  "artist": "asciidex maintainers"
+}
