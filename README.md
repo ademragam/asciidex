@@ -1,139 +1,62 @@
-<p align="center">
-  <img src="docs/logo.svg" alt="asciidex logo" width="520">
-</p>
+# asciidex
 
-<p align="center">
-  <b>A community-made Pokédex of pixel art, right in your terminal.</b><br>
-  One folder per Pokémon. Zero dependencies. Every sprite drawn by a contributor.
-</p>
+A community-drawn Pokédex for your terminal. Look up a Pokémon by name or
+number, or start each shell with a random one.
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#usage">Usage</a> ·
-  <a href="#the-dex-so-far">The dex so far</a> ·
-  <a href="CONTRIBUTING.md">Add a Pokémon</a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evolution-dark.svg">
+  <img src="docs/evolution.svg" alt="The Bulbasaur, Ivysaur and Venusaur sprites from asciidex" width="882">
+</picture>
 
----
+## Install and try
 
-<p align="center">
-  <img src="docs/bulbasaur.svg" alt="asciidex show bulbasaur" width="560">
-</p>
-
-<p align="center">
-  <img src="docs/ivysaur.svg" alt="asciidex show ivysaur" width="49%">
-  <img src="docs/venusaur.svg" alt="asciidex show venusaur" width="49%">
-</p>
-
-## Why
-
-Your terminal deserves a companion. `asciidex` prints a framed Pokédex card
-with a hand-drawn pixel-art sprite, type badges and a short entry. Sprites are
-drawn with half-block characters, so every terminal cell shows two pixels in
-full color. Put it in
-your shell startup and meet a different Pokémon every time you open a tab.
-
-The art is the project: every Pokémon is drawn by someone from the community
-and added through a pull request. There are 1025 to go.
-
-## Install
-
-Requires Python 3.11 or newer. No other dependencies.
+Requires Python 3.11+. No runtime dependencies.
 
 ```sh
-pipx install git+https://github.com/ademragam/asciidex
-# or
-pip install git+https://github.com/ademragam/asciidex
+pipx install \
+  git+https://github.com/ademragam/asciidex
+asciidex show bulbasaur
 ```
 
-Run it from a clone without installing:
+Already cloned the repo? Run `PYTHONPATH=src python3 -m asciidex show bulbasaur`
+from the project directory.
+
+## Commands
+
+| Command | Output |
+| --- | --- |
+| `asciidex show 3` | Venusaur's card with sprite, types and description |
+| `asciidex list` | All available entries |
+| `asciidex random` | A random card |
+| `asciidex --plain show 1` | Just the sprite, drawn with Unicode half blocks |
+| `asciidex --color 256 show 1` | The card with a 256-color palette |
+| `asciidex --help` | All options, including border and color settings |
+
+Add a random card to each new shell with this line in `~/.zshrc` or `~/.bashrc`.
 
 ```sh
-git clone https://github.com/ademragam/asciidex && cd asciidex
-PYTHONPATH=src python3 -m asciidex random
-```
-
-## Usage
-
-```sh
-asciidex random              # a random Pokémon card
-asciidex show bulbasaur      # by name
-asciidex show 3              # by Pokédex number
-asciidex list                # everything in the dex
-asciidex --plain random      # sprite only, no card
-asciidex --border double show 2
-asciidex --border ascii show 1   # plain frame characters
-asciidex --color 256 show 1      # for terminals without truecolor
-asciidex --color never show 1    # also honours NO_COLOR
-```
-
-### Greet yourself on every new shell
-
-```sh
-# ~/.zshrc or ~/.bashrc
 command -v asciidex >/dev/null && asciidex random
 ```
 
-## The dex so far
+## Draw the next entry
 
-| #    | Pokémon   | Types          | Artist               |
-| ---- | --------- | -------------- | -------------------- |
-| 0001 | Bulbasaur | Grass · Poison | asciidex maintainers |
-| 0002 | Ivysaur   | Grass · Poison | asciidex maintainers |
-| 0003 | Venusaur  | Grass · Poison | asciidex maintainers |
+[Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) and follow
+[the contributor guide](CONTRIBUTING.md). Each entry pairs a `sprite.txt` pixel
+grid with an `entry.json` palette and original Pokédex text. You can draw the grid
+by hand or convert a transparent PNG of your own pixel art.
 
-Want #0004? Open a [claim issue](../../issues/new?template=claim-pokemon.yml)
-so nobody draws it twice, then follow [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Try it in 10 seconds
+These commands validate entries, run the tests and rebuild the gallery from the
+actual sprites.
 
 ```sh
-git clone https://github.com/ademragam/asciidex && cd asciidex
-PYTHONPATH=src python3 -m asciidex show bulbasaur
+PYTHONPATH=src python3 -m asciidex validate
+PYTHONPATH=src python3 -m unittest discover -s tests
+PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
 ```
 
-## How an entry works
+## Credits and license
 
-```
-src/asciidex/data/pokemon/0001-bulbasaur/
-├── entry.json   # name, number, types, size, description, artist, palette
-└── sprite.txt   # the pixel art: one palette letter per pixel, "." is transparent
-```
-
-```
-sprite.txt                 entry.json
-..kkk..                    "palette": {
-.kgggk.                      "k": "#1d302d",
-kgglggk                      "g": "#5cba4c",
-                             "l": "#a4e86c"
-                           }
-```
-
-Draw `sprite.txt` by hand in any text editor, or draw in a pixel editor
-(Piskel, Aseprite, LibreSprite) and convert your PNG automatically:
-
-```sh
-python3 scripts/png_to_sprite.py my-drawing.png src/asciidex/data/pokemon/0004-charmander
-```
-
-CI runs `asciidex validate` on every pull request, so a mistake shows up as a
-clear message instead of a broken card.
-
-## Development
-
-```sh
-PYTHONPATH=src python3 -m unittest discover -s tests   # tests
-PYTHONPATH=src python3 -m asciidex validate            # check every entry
-PYTHONPATH=src python3 scripts/render_svg.py show bulbasaur docs/bulbasaur.svg
-```
-
-## Disclaimer
-
-asciidex is an unofficial fan project and is not affiliated with, endorsed or
-sponsored by Nintendo, Game Freak or The Pokémon Company. Pokémon and Pokémon
-character names are trademarks of their respective owners. All sprites and
-descriptions in this repository are original works by their contributors.
-
-## License
-
-Code and art are released under the [MIT License](LICENSE).
+The Bulbasaur, Ivysaur and Venusaur sprites are by the asciidex maintainers.
+asciidex is an unofficial fan project. Pokémon and its character names are
+trademarks of their respective owners. The project code and original
+contributions are available under the [MIT License](LICENSE).

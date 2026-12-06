@@ -1,6 +1,7 @@
-"""Render asciidex output to an SVG "terminal screenshot" for the README.
+"""Render asciidex sprites and terminal output as SVG.
 
-Usage: PYTHONPATH=src python3 scripts/render_svg.py logo docs/logo.svg
+Usage: PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
+       PYTHONPATH=src python3 scripts/render_svg.py logo docs/logo.svg
        PYTHONPATH=src python3 scripts/render_svg.py show bulbasaur docs/bulbasaur.svg
 """
 
@@ -9,8 +10,10 @@ from __future__ import annotations
 import re
 import sys
 from html import escape
+from itertools import groupby
+from pathlib import Path
 
-from asciidex.dex import find, load_all
+from asciidex.dex import Entry, find, load_all
 from asciidex.render import Style, card, logo
 
 CHAR_W, LINE_H, PAD, TOP = 8.4, 17, 22, 34
@@ -84,7 +87,55 @@ def to_svg(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def gallery(entries: list[Entry], *, dark: bool) -> str:
+    frame, surface, rule, muted, text = (
+        ("#161e1c", "#35473e", "#62766b", "#bad2c3", "#f1f8f2") if dark else
+        ("#dce8df", "#f7faf4", "#ceddd1", "#42665a", "#17362f")
+    )
+    panel, scale = 274, 4
+    width = 24 + len(entries) * (panel + 12)
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="294" '
+        f'viewBox="0 0 {width} 294">',
+        f'<rect width="100%" height="100%" rx="18" fill="{frame}"/>',
+        '<g font-family="ui-monospace, Menlo, Consolas, monospace">',
+    ]
+    for index, entry in enumerate(entries):
+        x = 18 + index * (panel + 12)
+        origin_x = x + (panel - entry.width * scale) // 2
+        origin_y = 226 - entry.height * scale
+        pixels: dict[str, list[str]] = {}
+        for row, line in enumerate(entry.sprite):
+            column = 0
+            for key, group in groupby(line):
+                run = len(list(group))
+                if key != ".":
+                    pixels.setdefault(key, []).append(f"M{column} {row}h{run}v1h-{run}z")
+                column += run
+
+        out.extend([
+            f'<rect x="{x}" y="18" width="{panel}" height="258" rx="10" fill="{surface}"/>',
+            f'<text x="{x + 16}" y="48" font-size="17" fill="{muted}">#{entry.number:04d}</text>',
+            f'<path d="M{x + 16} 240h{panel - 32}" stroke="{rule}"/>',
+            f'<text x="{x + 16}" y="264" font-size="23" font-weight="bold" '
+            f'fill="{text}">{escape(entry.name)}</text>',
+            f'<g transform="translate({origin_x} {origin_y}) scale({scale})" '
+            'shape-rendering="crispEdges">',
+        ])
+        for key, runs in pixels.items():
+            out.append(f'<path fill="{entry.palette[key]}" d="{"".join(runs)}"/>')
+        out.append("</g>")
+    out.extend(["</g>", "</svg>"])
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str]) -> int:
+    if argv[0] == "gallery":
+        entries = [entry for entry in load_all() if 1 <= entry.number <= 3]
+        Path(argv[1]).write_text(gallery(entries, dark=False), encoding="utf-8")
+        Path(argv[2]).write_text(gallery(entries, dark=True), encoding="utf-8")
+        return 0
+
     style = Style("truecolor")
     if argv[0] == "logo":
         text, target = logo(style), argv[1]
