@@ -1,0 +1,10 @@
+{
+  "number": 2,
+  "name": "Ivysaur",
+  "category": "Seed",
+  "types": ["grass", "poison"],
+  "height_m": 1.0,
+  "weight_kg": 13.0,
+  "description": "The bulb has opened into a heavy bud ringed by broad leaves. Its legs grow sturdier to carry the weight, and a sweet scent means the flower is close to blooming.",
+  "artist": "asciidex maintainers"
+}
