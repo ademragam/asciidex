@@ -31,12 +31,14 @@ def main(argv: list[str]) -> int:
         "weight_kg": 0.0,
         "description": "TODO: one to three sentences, in your own words.",
         "artist": "your GitHub handle",
+        "palette": {"k": "#1d302d", "g": "#5cba4c"},
     }
-    (folder / "entry.json").write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
-    (folder / "art.txt").write_text("  draw here\n", encoding="utf-8")
-    (folder / "colors.txt").write_text("  kkkk kkkk\n", encoding="utf-8")
+    (folder / "entry.json").write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "sprite.txt").write_text("..kkk..\n.kgggk.\n..kkk..\n", encoding="utf-8")
     print(f"Created {folder}")
-    print("Next: draw art.txt, paint colors.txt, then run `asciidex validate`.")
+    print("Next: draw sprite.txt by hand, or convert your own PNG with")
+    print(f"  python3 scripts/png_to_sprite.py drawing.png {folder}")
+    print("then fill in entry.json and run `asciidex validate`.")
     return 0
 
 
