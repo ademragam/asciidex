@@ -160,8 +160,9 @@ class CliTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(main([command, "missingno"]), 1)
 
+    @patch("asciidex.cli.shutil.which", return_value=None)
     @patch("asciidex.cli.subprocess.run")
-    def test_fetch_passes_selected_sprite_and_color_to_fastfetch(self, run):
+    def test_fetch_passes_selected_sprite_and_color_to_fastfetch(self, run, which):
         run.return_value.returncode = 0
         entry = find("3", load_all())
         self.assertEqual(main(["--color", "truecolor", "fetch", "3", "--config", "demo.jsonc"]), 0)
@@ -187,6 +188,45 @@ class CliTest(unittest.TestCase):
         with redirect_stderr(StringIO()) as errors:
             self.assertEqual(main(["fetch", "bulbasaur"]), 127)
         self.assertIn("requires Fastfetch on your PATH", errors.getvalue())
+
+
+    @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_uses_installed_pokeget_art_in_truecolor(self, run, which):
+        pokeget = type("Done", (), {"returncode": 0, "stdout": "\x1b[38;2;1;2;3m▄\x1b[0m\n"})()
+        fastfetch = type("Done", (), {"returncode": 0})()
+        run.side_effect = [pokeget, fastfetch]
+        # Pikachu is not in the dex, but pokeget can draw it.
+        self.assertEqual(main(["--color", "truecolor", "fetch", "pikachu"]), 0)
+        self.assertEqual(run.call_args_list[0].args[0], ["pokeget", "pikachu", "--hide-name"])
+        self.assertEqual(run.call_args_list[1].args[0][0], "fastfetch")
+        self.assertEqual(run.call_args_list[1].kwargs["input"], "\x1b[38;2;1;2;3m▄\x1b[0m\n")
+
+    @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_falls_back_to_own_art_when_pokeget_fails(self, run, which):
+        failed = type("Done", (), {"returncode": 1, "stdout": ""})()
+        fastfetch = type("Done", (), {"returncode": 0})()
+        run.side_effect = [failed, fastfetch]
+        entry = find("bulbasaur", load_all())
+        self.assertEqual(main(["--color", "truecolor", "fetch", "bulbasaur"]), 0)
+        self.assertEqual(run.call_args_list[1].kwargs["input"], plain(entry, Style("truecolor")) + "\n")
+
+    @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_keeps_own_art_outside_truecolor_and_when_asked(self, run, which):
+        run.return_value.returncode = 0
+        for argv in (["--color", "256", "fetch", "1"], ["--color", "truecolor", "fetch", "1", "--art", "asciidex"]):
+            with self.subTest(argv=argv):
+                run.reset_mock()
+                self.assertEqual(main(argv), 0)
+                self.assertEqual([call.args[0][0] for call in run.call_args_list], ["fastfetch"])
+
+    @patch("asciidex.cli.shutil.which", return_value=None)
+    def test_fetch_requires_pokeget_when_forced(self, which):
+        with redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["fetch", "1", "--art", "pokeget"]), 1)
+        self.assertIn("pokeget is not installed", errors.getvalue())
 
 
 if __name__ == "__main__":
