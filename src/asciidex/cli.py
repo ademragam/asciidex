@@ -1,10 +1,12 @@
-"""Command-line interface: ``asciidex [show|random|list|validate]``."""
+"""Command-line interface: ``asciidex [show|random|fetch|list|validate]``."""
 
 from __future__ import annotations
 
 import argparse
 import os
 import random
+import re
+import subprocess
 import sys
 
 from . import __version__
@@ -39,6 +41,9 @@ def build_parser() -> argparse.ArgumentParser:
     show = sub.add_parser("show", help="show one Pokémon by name or number")
     show.add_argument("query", help="name or Pokédex number, e.g. bulbasaur or 1")
     sub.add_parser("random", help="show a random Pokémon")
+    fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
+    fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
+    fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
     sub.add_parser("list", help="list every Pokémon in the dex")
     sub.add_parser("validate", help="check every entry folder (used by CI)")
     return parser
@@ -77,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n  {len(entries)} Pokémon caught so far. Add the next one: CONTRIBUTING.md")
         return 0
 
-    if args.command == "show":
+    if args.command in ("show", "fetch") and args.query is not None:
         entry = find(args.query, entries)
         if entry is None:
             print(f"asciidex: no Pokémon called {args.query!r} yet - want to draw it?",
@@ -85,6 +90,31 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     else:
         entry = random.choice(entries)
+
+    if args.command == "fetch" and not args.plain:
+        command = ["fastfetch"]
+        no_color = style.mode == "none"
+        if args.config is not None:
+            command.extend(["--config", args.config])
+        command.extend([
+            "--file-raw", "-", "--logo-position", "auto", "--logo-padding-left", "2",
+            "--logo-padding-right", "4", "--logo-padding-top", "2", "--logo-print-remaining", "true",
+            "--pipe", "true" if no_color else "false",
+        ])
+        try:
+            result = subprocess.run(
+                command, input=plain(entry, style) + "\n", encoding="utf-8",
+                stdout=subprocess.PIPE if no_color else None,
+                # Fastfetch should detect the calling shell past the Python wrapper.
+                env={**os.environ, "FFTS_IGNORE_PARENT": "1"},
+            )
+        except FileNotFoundError:
+            print("asciidex fetch requires Fastfetch on your PATH.", file=sys.stderr)
+            return 127
+        if no_color:
+            # Fastfetch's palette can emit colors even in pipe mode.
+            print(re.sub(r"\x1b\[[0-9;]*m", "", result.stdout), end="")
+        return result.returncode
 
     print(plain(entry, style) if args.plain else card(entry, style, args.border))
     return 0
