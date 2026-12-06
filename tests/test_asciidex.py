@@ -5,7 +5,10 @@ import struct
 import tempfile
 import unittest
 import zlib
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from asciidex.cli import main
 from asciidex.dex import DATA_DIR, entry_folders, find, load_all, validate_folder
@@ -153,7 +156,37 @@ class CliTest(unittest.TestCase):
                 self.assertEqual(main(argv), 0)
 
     def test_unknown_pokemon_fails(self):
-        self.assertEqual(main(["show", "missingno"]), 1)
+        for command in ("show", "fetch"):
+            with self.subTest(command=command):
+                self.assertEqual(main([command, "missingno"]), 1)
+
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_passes_selected_sprite_and_color_to_fastfetch(self, run):
+        run.return_value.returncode = 0
+        entry = find("3", load_all())
+        self.assertEqual(main(["--color", "truecolor", "fetch", "3", "--config", "demo.jsonc"]), 0)
+        command = run.call_args.args[0]
+        self.assertEqual(command[:3], ["fastfetch", "--config", "demo.jsonc"])
+        self.assertEqual(command[-2:], ["--pipe", "false"])
+        self.assertEqual(run.call_args.kwargs["env"]["FFTS_IGNORE_PARENT"], "1")
+        self.assertEqual(run.call_args.kwargs["input"], plain(entry, Style("truecolor")) + "\n")
+
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_uses_random_sprite_without_color(self, run):
+        entry = load_all()[0]
+        run.return_value.returncode = 0
+        run.return_value.stdout = "OS: macOS\n\x1b[41m  \x1b[m\n"
+        with patch("asciidex.cli.random.choice", return_value=entry), redirect_stdout(StringIO()) as output:
+            self.assertEqual(main(["--color", "never", "fetch"]), 0)
+        self.assertEqual(run.call_args.args[0][-2:], ["--pipe", "true"])
+        self.assertEqual(run.call_args.kwargs["input"], plain(entry, Style("none")) + "\n")
+        self.assertEqual(output.getvalue(), "OS: macOS\n  \n")
+
+    @patch("asciidex.cli.subprocess.run", side_effect=FileNotFoundError)
+    def test_fetch_reports_missing_fastfetch(self, run):
+        with redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["fetch", "bulbasaur"]), 127)
+        self.assertIn("requires Fastfetch on your PATH", errors.getvalue())
 
 
 if __name__ == "__main__":

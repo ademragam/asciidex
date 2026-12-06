@@ -1,25 +1,44 @@
 # asciidex
 
-A community-drawn Pokédex for your terminal. Look up a Pokémon by name or
-number, or start each shell with a random one.
+A community-drawn Pokédex for your terminal. Bulbasaur, Ivysaur and Venusaur
+are the first three entries. Each uses an original, compact sprite drawn with
+Unicode half blocks.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/evolution-dark.svg">
-  <img src="docs/evolution.svg" alt="The Bulbasaur, Ivysaur and Venusaur sprites from asciidex" width="882">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/terminal-dark.svg">
+  <img src="docs/terminal-light.svg" alt="Terminal running asciidex fetch bulbasaur, with Bulbasaur on the left and sample Fastfetch system details on the right" width="650">
 </picture>
 
 ## Install and try
 
-Requires Python 3.11+. No runtime dependencies.
+Requires Python 3.11+. Install Fastfetch to see your OS, shell, CPU, memory and
+other system details next to the sprite. On macOS, run `brew install fastfetch`.
+[Fastfetch installation guide](https://github.com/fastfetch-cli/fastfetch#installation)
 
 ```sh
 pipx install \
   git+https://github.com/ademragam/asciidex
-asciidex show bulbasaur
+asciidex fetch bulbasaur
 ```
 
-Already cloned the repo? Run `PYTHONPATH=src python3 -m asciidex show bulbasaur`
+Already cloned the repo? Run `PYTHONPATH=src python3 -m asciidex fetch bulbasaur`
 from the project directory.
+
+## Show your system info with a sprite
+
+Run `asciidex fetch ivysaur` or `asciidex fetch venusaur` to try the other two.
+Run `asciidex fetch` for a random sprite. These commands use your existing
+Fastfetch configuration. `asciidex show bulbasaur` opens the Pokédex card and
+runs with Python alone.
+
+Add this to `~/.zshrc` or `~/.bashrc` to see a random sprite and system info in
+each new interactive shell.
+
+```sh
+if [[ $- == *i* && -t 1 ]] && command -v asciidex >/dev/null && command -v fastfetch >/dev/null; then
+  asciidex fetch
+fi
+```
 
 ## Commands
 
@@ -28,30 +47,31 @@ from the project directory.
 | `asciidex show 3` | Venusaur's card with sprite, types and description |
 | `asciidex list` | All available entries |
 | `asciidex random` | A random card |
+| `asciidex fetch [name or ID]` | A sprite next to your Fastfetch system info |
 | `asciidex --plain show 1` | Just the sprite, drawn with Unicode half blocks |
 | `asciidex --color 256 show 1` | The card with a 256-color palette |
 | `asciidex --help` | All options, including border and color settings |
 
-Add a random card to each new shell with this line in `~/.zshrc` or `~/.bashrc`.
-
-```sh
-command -v asciidex >/dev/null && asciidex random
-```
-
 ## Draw the next entry
 
-[Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) and follow
-[the contributor guide](CONTRIBUTING.md). Each entry pairs a `sprite.txt` pixel
-grid with an `entry.json` palette and original Pokédex text. You can draw the grid
-by hand or convert a transparent PNG of your own pixel art.
+Pick a Pokémon to add and submit one entry per pull request. Each entry pairs a
+`sprite.txt` pixel grid with an `entry.json` palette and original Pokédex text.
+[Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) ·
+[Contributor guide](CONTRIBUTING.md)
 
-These commands validate entries, run the tests and rebuild the gallery from the
-actual sprites.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evolution-dark.svg">
+  <img src="docs/evolution.svg" alt="The Bulbasaur, Ivysaur and Venusaur sprites from asciidex" width="882">
+</picture>
+
+These commands validate entries, run the tests and rebuild both previews. The
+terminal preview uses sample system data and requires Fastfetch to regenerate.
 
 ```sh
 PYTHONPATH=src python3 -m asciidex validate
 PYTHONPATH=src python3 -m unittest discover -s tests
 PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
+PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
 ```
 
 ## Credits and license
