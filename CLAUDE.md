@@ -113,4 +113,5 @@ or sprites, regenerate the SVGs in `docs/` and look at them.
   `asciidex guess`, #14 light and dark README previews, #15 `asciidex evolve`
   with the animated README hero and `evolves_to`, #16 calmer evolve transition
   (no rapid flashes), #17 launch kit in `docs/launch.md`.
-- Next: explicit shiny palette switch (Codex), then release 0.2.0.
+- 2026-12-07: PR #18 changelog and project log, #19 `--shiny` with shiny
+  Bulbasaur, #20 shiny Ivysaur, #21 shiny Venusaur, then release 0.2.0.
