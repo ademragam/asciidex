@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 - `asciidex evolve [name]` plays an evolution line: each card holds, turns into
   its silhouette, then into the next stage. Pipes get every card in order.
@@ -36,3 +38,6 @@ All notable changes are listed here. The format follows
 - Framed, colored Pokédex cards with round, double and ASCII borders.
 - Entries #0001 Bulbasaur, #0002 Ivysaur and #0003 Venusaur.
 - Contribution guide, claim issue template and CI that validates every entry.
+
+[Unreleased]: https://github.com/ademragam/asciidex/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ademragam/asciidex/releases/tag/v0.2.0
