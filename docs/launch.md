@@ -13,10 +13,10 @@ Bulbasaur, Ivysaur, and Venusaur. The CLI uses Unicode half blocks to draw each
 sprite in full color beside its Pokédex entry. It also has a silhouette quiz and
 can send the sprites to Fastfetch.
 
-Watch all three stages with Python 3.11+ and pipx.
+Watch all three stages in about seven seconds. Requires Python 3.11+ and pipx.
 
 ```sh
-pipx run --spec git+https://github.com/ademragam/asciidex asciidex evolve bulbasaur
+pipx run --spec git+https://github.com/ademragam/asciidex@v0.2.0 asciidex evolve bulbasaur
 ```
 
 I would love to hear how it looks in your terminal, especially with a light
