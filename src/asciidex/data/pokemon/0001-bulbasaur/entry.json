@@ -10,6 +10,7 @@
   "weight_kg": 6.9,
   "description": "Carries a plant bulb on its back from the day it hatches. The bulb soaks up sunlight and grows a little bigger every time it naps in the sun.",
   "artist": "asciidex maintainers",
+  "evolves_to": "ivysaur",
   "palette": {
     "G": "#487254",
     "L": "#c7d888",

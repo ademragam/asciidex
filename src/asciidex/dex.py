@@ -16,6 +16,8 @@ from .palette import TYPE_COLORS
 
 DATA_DIR = Path(__file__).parent / "data" / "pokemon"
 FOLDER_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)$")
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+OPTIONAL_FIELDS = {"evolves_to"}
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 FILES = {"entry.json", "sprite.txt"}
 TRANSPARENT = "."
@@ -47,6 +49,7 @@ class Entry:
     artist: str
     palette: dict[str, str]
     sprite: tuple[str, ...]
+    evolves_to: str | None = None
 
     @property
     def width(self) -> int:
@@ -93,7 +96,10 @@ def validate_folder(folder: Path) -> list[str]:
             problems.append(f"entry.json: missing field {field!r}")
         elif not isinstance(meta[field], kind) or isinstance(meta[field], bool):
             problems.append(f"entry.json: field {field!r} has the wrong type")
-    unknown = set(meta) - set(REQUIRED_FIELDS)
+    if "evolves_to" in meta and not (isinstance(meta["evolves_to"], str)
+                                     and SLUG_RE.match(meta["evolves_to"])):
+        problems.append("entry.json: evolves_to must be a folder slug like 'ivysaur'")
+    unknown = set(meta) - set(REQUIRED_FIELDS) - OPTIONAL_FIELDS
     if unknown:
         problems.append(f"entry.json: unknown fields {sorted(unknown)}")
     if problems:
@@ -157,6 +163,7 @@ def load_entry(folder: Path) -> Entry:
         artist=meta["artist"],
         palette=dict(meta["palette"]),
         sprite=read_sprite(folder / "sprite.txt"),
+        evolves_to=meta.get("evolves_to"),
     )
 
 
@@ -166,6 +173,15 @@ def entry_folders(data_dir: Path = DATA_DIR) -> list[Path]:
 
 def load_all(data_dir: Path = DATA_DIR) -> list[Entry]:
     return [load_entry(folder) for folder in entry_folders(data_dir)]
+
+
+def evolution_line(entry: Entry, entries: list[Entry]) -> list[Entry]:
+    """The entry followed by every later stage that is in the dex."""
+    by_slug = {e.slug: e for e in entries}
+    line = [entry]
+    while line[-1].evolves_to in by_slug and by_slug[line[-1].evolves_to] not in line:
+        line.append(by_slug[line[-1].evolves_to])
+    return line
 
 
 def find(query: str, entries: list[Entry]) -> Entry | None:

@@ -10,6 +10,7 @@
   "weight_kg": 13.0,
   "description": "The bulb has opened into a heavy bud ringed by broad leaves. Its legs grow sturdier to carry the weight, and a sweet scent means the flower is close to blooming.",
   "artist": "asciidex maintainers",
+  "evolves_to": "venusaur",
   "palette": {
     "G": "#3e7d52",
     "M": "#9f4d69",
