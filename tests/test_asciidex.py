@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from asciidex.cli import FASTFETCH_PRESET, main
 from asciidex.dex import DATA_DIR, entry_folders, evolution_line, find, load_all, validate_folder
+from asciidex.palette import hex_to_rgb
 from asciidex.render import (FLASH, SHADOW, Style, card, evolution_frames, plain, recolor, silhouette,
                              sprite_lines, visible_len)
 
@@ -124,6 +125,17 @@ class ValidateTest(unittest.TestCase):
         (folder / "entry.json").write_text(json.dumps(meta))
         self.assertTrue(any("must be a color" in p for p in validate_folder(folder)))
 
+    def test_bad_shiny_palette(self):
+        folder = self.broken_copy()
+        for value, error in (
+            ([], "must be an object"),
+            ({"?": "#000000"}, "missing from the base palette"),
+            ({"t": "purple"}, "must be a color"),
+        ):
+            with self.subTest(value=value):
+                self.edit_meta(folder, shiny_palette=value)
+                self.assertTrue(any(error in problem for problem in validate_folder(folder)))
+
     def test_bad_type(self):
         folder = self.broken_copy()
         self.edit_meta(folder, types=["cheese"])
@@ -163,6 +175,14 @@ class RepoTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_shiny_uses_alternate_sprite_colors_only_when_selected(self):
+        entry = find("bulbasaur", load_all())
+        color = "2;" + ";".join(map(str, hex_to_rgb(entry.shiny_palette["t"])))
+        for flags in ([], ["--shiny"]):
+            with self.subTest(flags=flags), redirect_stdout(StringIO()) as output:
+                self.assertEqual(main(["--color", "truecolor", *flags, "show", "bulbasaur"]), 0)
+                self.assertEqual(color in output.getvalue(), bool(flags))
+
     def test_show_reflows_the_card_for_terminal_width(self):
         entry = load_all()[0]
         for columns in (42, 80):

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
+from dataclasses import replace
 
 from . import __version__
 from .dex import DATA_DIR, FOLDER_RE, Entry, entry_folders, evolution_line, find, load_all, validate_folder
@@ -41,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
                         choices=("auto", "always", "truecolor", "256", "never"))
     parser.add_argument("--border", choices=sorted(BORDERS), default="round")
     parser.add_argument("--plain", action="store_true", help="print only the sprite, no card")
+    parser.add_argument("--shiny", action="store_true",
+                        help="use alternate colors for community sprites when available")
     sub = parser.add_subparsers(dest="command")
 
     show = sub.add_parser("show", help="show one Pokémon by name or number")
@@ -170,6 +173,11 @@ def main(argv: list[str] | None = None) -> int:
         return validate()
 
     entries = load_all()
+    if args.shiny:
+        entries = [
+            replace(entry, palette=entry.palette | entry.shiny_palette)
+            if entry.shiny_palette else entry for entry in entries
+        ]
     if args.command == "list":
         print(logo(style) + "\n")
         print(table(entries, style))

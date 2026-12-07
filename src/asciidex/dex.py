@@ -17,7 +17,7 @@ from .palette import TYPE_COLORS
 DATA_DIR = Path(__file__).parent / "data" / "pokemon"
 FOLDER_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-OPTIONAL_FIELDS = {"evolves_to"}
+OPTIONAL_FIELDS = {"evolves_to", "shiny_palette"}
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 FILES = {"entry.json", "sprite.txt"}
 TRANSPARENT = "."
@@ -50,6 +50,7 @@ class Entry:
     palette: dict[str, str]
     sprite: tuple[str, ...]
     evolves_to: str | None = None
+    shiny_palette: dict[str, str] | None = None
 
     @property
     def width(self) -> int:
@@ -99,6 +100,8 @@ def validate_folder(folder: Path) -> list[str]:
     if "evolves_to" in meta and not (isinstance(meta["evolves_to"], str)
                                      and SLUG_RE.match(meta["evolves_to"])):
         problems.append("entry.json: evolves_to must be a folder slug like 'ivysaur'")
+    if "shiny_palette" in meta and not isinstance(meta["shiny_palette"], dict):
+        problems.append("entry.json: shiny_palette must be an object")
     unknown = set(meta) - set(REQUIRED_FIELDS) - OPTIONAL_FIELDS
     if unknown:
         problems.append(f"entry.json: unknown fields {sorted(unknown)}")
@@ -126,6 +129,11 @@ def validate_folder(folder: Path) -> list[str]:
             problems.append(f"palette: key {key!r} must be one character other than '.'")
         if not isinstance(value, str) or not HEX_RE.match(value):
             problems.append(f"palette: {key!r} must be a color like #5cba4c")
+    for key, value in meta.get("shiny_palette", {}).items():
+        if key not in palette:
+            problems.append(f"shiny_palette: {key!r} is missing from the base palette")
+        if not isinstance(value, str) or not HEX_RE.match(value):
+            problems.append(f"shiny_palette: {key!r} must be a color like #5cba4c")
 
     sprite = read_sprite(folder / "sprite.txt")
     if not sprite or not any(r.strip(TRANSPARENT) for r in sprite):
@@ -164,6 +172,7 @@ def load_entry(folder: Path) -> Entry:
         palette=dict(meta["palette"]),
         sprite=read_sprite(folder / "sprite.txt"),
         evolves_to=meta.get("evolves_to"),
+        shiny_palette=meta.get("shiny_palette"),
     )
 
 
