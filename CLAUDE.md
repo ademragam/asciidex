@@ -17,9 +17,11 @@ src/asciidex/
 ├── dex.py        # loads and validates entry folders
 ├── render.py     # card layout, plain sprite, table, logo
 ├── palette.py    # type colors, hex and 256-color helpers
-└── data/pokemon/NNNN-name/
-    ├── entry.json   # facts, artist, palette
-    └── sprite.txt   # one palette letter per pixel, "." = transparent
+└── data/
+    ├── fastfetch.jsonc  # compact preset used by `asciidex fetch`
+    └── pokemon/NNNN-name/
+        ├── entry.json   # facts, artist, palette
+        └── sprite.txt   # one palette letter per pixel, "." = transparent
 scripts/          # new_entry.py, png_to_sprite.py, render_svg.py
 tests/            # unittest, no third-party packages
 docs/             # README SVG previews and fastfetch-demo.jsonc
@@ -28,7 +30,10 @@ docs/             # README SVG previews and fastfetch-demo.jsonc
 `asciidex fetch` pipes a community sprite into Fastfetch by default. Explicit
 `--art pokeget` uses the user's installed pokeget. Explicit `--art auto` prefers
 it in truecolor terminals and falls back to community sprites. Fastfetch and
-pokeget are optional external tools.
+pokeget are optional external tools. Without `--config`, `fetch` uses the
+compact preset in `data/fastfetch.jsonc` (no `LocalIp`); `--preset own` lets
+Fastfetch load the user's own config. Keep `docs/fastfetch-demo.jsonc` in step
+with the preset's display settings; a test checks this.
 
 ## Commands
 
@@ -99,5 +104,3 @@ or sprites, regenerate the SVGs in `docs/` and look at them.
   (first merged as #5 into the already merged `feat/terminal-fetch`).
 - 2026-12-06: Dropped `feat/side-layout` (sprite left, entry right), superseded
   by `fetch`; last commit `1bc1e6c` if it is ever needed again.
-- Open ideas: compact default Fastfetch module set without `LocalIp`, matching
-  separator and color blocks in `docs/fastfetch-demo.jsonc`.
