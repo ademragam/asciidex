@@ -3,7 +3,7 @@
 Usage: PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
        PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
        PYTHONPATH=src python3 scripts/render_svg.py logo docs/logo.svg
-       PYTHONPATH=src python3 scripts/render_svg.py show bulbasaur docs/bulbasaur.svg
+       PYTHONPATH=src python3 scripts/render_svg.py show bulbasaur docs/bulbasaur.svg docs/bulbasaur-light.svg
 """
 
 from __future__ import annotations
@@ -177,6 +177,8 @@ def main(argv: list[str]) -> int:
         entry = find(argv[1], load_all())
         text, target = card(entry, style), argv[2]
         prompt = f"$ asciidex show {entry.slug}"
+        if len(argv) > 3:
+            Path(argv[3]).write_text(to_svg(text, dark=False, prompt=prompt), encoding="utf-8")
     with open(target, "w", encoding="utf-8") as fh:
         fh.write(to_svg(text, prompt=prompt))
     return 0
