@@ -4,8 +4,8 @@ A terminal Pokédex with community-drawn Pokémon pixel art. Get a full-color
 Pokédex card in your shell or put a Pokémon next to your Fastfetch system info.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/bulbasaur.svg">
-  <img src="docs/bulbasaur-light.svg" alt="The asciidex command shows a full-color Bulbasaur sprite on the left and its Pokédex entry on the right" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evolve-dark.svg">
+  <img src="docs/evolve-light.svg" alt="asciidex evolve bulbasaur: the Bulbasaur card flashes into Ivysaur, then into Venusaur" width="720">
 </picture>
 
 ## Try it
@@ -14,10 +14,11 @@ Requires Python 3.11+ and [pipx](https://pipx.pypa.io/stable/installation/).
 
 ```sh
 pipx install git+https://github.com/ademragam/asciidex
-asciidex show bulbasaur
+asciidex evolve bulbasaur
 ```
 
-Run `asciidex list` to browse the sprites or `asciidex guess` to play the silhouette quiz.
+Run `asciidex show ivysaur` for one card, `asciidex list` to browse the sprites or
+`asciidex guess` to play the silhouette quiz.
 
 ## Fastfetch
 

@@ -13,8 +13,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from asciidex.cli import FASTFETCH_PRESET, main
-from asciidex.dex import DATA_DIR, entry_folders, find, load_all, validate_folder
-from asciidex.render import SHADOW, Style, card, plain, silhouette, sprite_lines, visible_len
+from asciidex.dex import DATA_DIR, entry_folders, evolution_line, find, load_all, validate_folder
+from asciidex.render import (FLASH, SHADOW, Style, card, evolution_frames, plain, recolor, silhouette,
+                             sprite_lines, visible_len)
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_CONFIG = ROOT / "docs" / "fastfetch-demo.jsonc"
@@ -315,6 +316,53 @@ class GuessTest(unittest.TestCase):
                 text = self.play(answers)
                 self.assertIn("It was Venusaur.", text)
                 self.assertIn("Seed Pokémon", text)
+
+
+class EvolveTest(unittest.TestCase):
+    def setUp(self):
+        self.entries = load_all()
+        self.line = evolution_line(find("bulbasaur", self.entries), self.entries)
+
+    def test_evolution_line_follows_evolves_to(self):
+        self.assertEqual([e.slug for e in self.line], ["bulbasaur", "ivysaur", "venusaur"])
+        self.assertEqual(evolution_line(find("venusaur", self.entries), self.entries), [self.line[-1]])
+
+    def test_evolves_to_must_be_a_slug(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "0001-bulbasaur"
+            shutil.copytree(DATA_DIR / "0001-bulbasaur", folder)
+            meta = json.loads((folder / "entry.json").read_text(encoding="utf-8"))
+            meta["evolves_to"] = "Ivysaur!"
+            (folder / "entry.json").write_text(json.dumps(meta), encoding="utf-8")
+            self.assertIn("entry.json: evolves_to must be a folder slug like 'ivysaur'",
+                          validate_folder(folder))
+
+    def test_frames_flash_between_stages_and_end_on_the_last_card(self):
+        style = Style("truecolor")
+        frames = evolution_frames(self.line, style)
+        texts = [text for text, _ in frames]
+        self.assertEqual(texts[0], card(self.line[0], style))
+        self.assertEqual(texts[-1], card(self.line[-1], style))
+        self.assertIn(card(recolor(self.line[1], FLASH), style), texts)
+        self.assertLess(sum(seconds for _, seconds in frames), 10)
+
+    def test_evolve_prints_each_stage_in_pipes(self):
+        with redirect_stdout(StringIO()) as output:
+            self.assertEqual(main(["--color", "never", "evolve", "bulbasaur"]), 0)
+        text = output.getvalue()
+        self.assertIn("Bulbasaur evolved into Ivysaur.", text)
+        self.assertIn("Ivysaur evolved into Venusaur.", text)
+        self.assertEqual(text.count("Seed Pokémon"), 3)
+        self.assertNotIn("\x1b[", text)
+
+    def test_animated_preview_plays_once_and_rests_on_the_last_frame(self):
+        render_svg = load_script("render_svg")
+        frames = [("first", 1.0), ("second", 1.0), ("first", 1.0), ("last", 1.0)]
+        svg = render_svg.animate(frames, dark=True, prompt="$ demo", label="demo")
+        self.assertEqual(svg.count("<g class="), 3)
+        self.assertIn('<g class="f2" opacity="1">', svg)
+        self.assertIn("step-end 1 both", svg)
+        self.assertIn("prefers-reduced-motion", svg)
 
 
 if __name__ == "__main__":

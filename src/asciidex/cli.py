@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import random
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 from . import __version__
-from .dex import DATA_DIR, Entry, entry_folders, find, load_all, validate_folder
-from .render import BORDERS, Style, badge, card, logo, plain, silhouette, table
+from .dex import DATA_DIR, FOLDER_RE, Entry, entry_folders, evolution_line, find, load_all, validate_folder
+from .render import BORDERS, Style, badge, card, evolution_frames, logo, plain, silhouette, table
 
 FASTFETCH_PRESET = DATA_DIR.parent / "fastfetch.jsonc"
 
@@ -45,6 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("query", help="name or Pokédex number, e.g. bulbasaur or 1")
     sub.add_parser("random", help="show a random Pokémon")
     sub.add_parser("guess", help="name the Pokémon from its silhouette")
+    evolve_cmd = sub.add_parser("evolve", help="watch a Pokémon evolve through the dex")
+    evolve_cmd.add_argument("query", nargs="?", default="1", help="name or Pokédex number (default: 1)")
     fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
@@ -107,11 +111,43 @@ def guess(entry: Entry, entries: list[Entry], style: Style, border: str, tries: 
     return 0
 
 
+def evolve(entry: Entry, entries: list[Entry], style: Style, border: str, *, animate: bool) -> int:
+    """Play the evolution line in place on a terminal, or print each stage in pipes."""
+    line = evolution_line(entry, entries)
+    if not animate:
+        for before, after in zip([None, *line], line):
+            if before is not None:
+                print(f"\n  {before.name} evolved into {after.name}.\n")
+            print(card(after, style, border))
+        return 0
+    drawn = 0
+    sys.stdout.write("\x1b[?25l")
+    try:
+        for frame, seconds in evolution_frames(line, style, border):
+            sys.stdout.write((f"\x1b[{drawn}F\x1b[J" if drawn else "") + frame + "\n")
+            sys.stdout.flush()
+            drawn = frame.count("\n") + 1
+            time.sleep(seconds)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sys.stdout.write("\x1b[?25h")
+    if len(line) > 1:
+        print(f"\n  {line[0].name} evolved into {line[-1].name}.")
+    return 0
+
+
 def validate() -> int:
     failed = 0
     numbers: dict[int, str] = {}
-    for folder in entry_folders(DATA_DIR):
+    folders = entry_folders(DATA_DIR)
+    slugs = {m.group(2) for m in map(FOLDER_RE.match, (f.name for f in folders)) if m}
+    for folder in folders:
         problems = validate_folder(folder)
+        if not problems:
+            target = json.loads((folder / "entry.json").read_text(encoding="utf-8")).get("evolves_to")
+            if target is not None and target not in slugs:
+                problems.append(f"evolves_to: no entry folder for {target!r}")
         number = folder.name[:4]
         if number.isdigit():
             if int(number) in numbers:
@@ -139,6 +175,14 @@ def main(argv: list[str] | None = None) -> int:
         print(table(entries, style))
         print(f"\n  {len(entries)} Pokémon caught so far. Add the next one: CONTRIBUTING.md")
         return 0
+
+    if args.command == "evolve":
+        entry = find(args.query, entries)
+        if entry is None:
+            print(f"asciidex: no Pokémon called {args.query!r} in the community dex.", file=sys.stderr)
+            return 1
+        animate = sys.stdout.isatty() and style.mode != "none"
+        return evolve(entry, entries, style, args.border, animate=animate)
 
     if args.command == "guess":
         return guess(random.choice(entries), entries, style, args.border)
