@@ -27,7 +27,7 @@ LOGO_GRADIENT = ("#a4e86c", "#7fd46a", "#5fc08a", "#58b3a8", "#5aa0c8")
 MUTED = "#7a828e"
 SHADOW = "#3a4150"
 FLASH = "#ffffff"
-FLASH_STEPS = (0.32, 0.26, 0.22, 0.18, 0.15, 0.12, 0.1, 0.08)
+FLASH_HOLD = 0.6  # seconds per silhouette; well under three flashes a second
 
 
 @dataclass(frozen=True)
@@ -186,12 +186,16 @@ def silhouette(entry: Entry, style: Style, color: str = SHADOW) -> str:
 
 def evolution_frames(line: list[Entry], style: Style, border: str = "round",
                      flash: str = FLASH) -> list[tuple[str, float]]:
-    """(card, seconds) pairs: each stage holds, then flashes into the next one."""
+    """(card, seconds) pairs: each stage holds, turns into its silhouette, then the next one's.
+
+    One calm silhouette per stage keeps the change readable and avoids rapid
+    flashing, which can be uncomfortable or unsafe for photosensitive viewers.
+    """
     frames = [(card(line[0], style, border), 1.6)]
     for before, after in zip(line, line[1:]):
-        lit = (card(recolor(before, flash), style, border), card(recolor(after, flash), style, border))
-        frames += [(lit[n % 2], step) for n, step in enumerate(FLASH_STEPS)]
-        frames.append((card(after, style, border), 1.6))
+        frames += [(card(recolor(before, flash), style, border), FLASH_HOLD),
+                   (card(recolor(after, flash), style, border), FLASH_HOLD),
+                   (card(after, style, border), 1.6)]
     return frames
 
 

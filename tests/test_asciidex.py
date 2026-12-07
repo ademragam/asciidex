@@ -345,6 +345,8 @@ class EvolveTest(unittest.TestCase):
         self.assertEqual(texts[-1], card(self.line[-1], style))
         self.assertIn(card(recolor(self.line[1], FLASH), style), texts)
         self.assertLess(sum(seconds for _, seconds in frames), 10)
+        # At most three screen changes in any second (photosensitivity guidance).
+        self.assertGreaterEqual(min(seconds for _, seconds in frames), 1 / 3)
 
     def test_evolve_prints_each_stage_in_pipes(self):
         with redirect_stdout(StringIO()) as output:
