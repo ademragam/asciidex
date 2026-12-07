@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import os
 import shutil
 import struct
@@ -13,7 +14,7 @@ from unittest.mock import patch
 
 from asciidex.cli import FASTFETCH_PRESET, main
 from asciidex.dex import DATA_DIR, entry_folders, find, load_all, validate_folder
-from asciidex.render import Style, card, plain, sprite_lines, visible_len
+from asciidex.render import SHADOW, Style, card, plain, silhouette, sprite_lines, visible_len
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_CONFIG = ROOT / "docs" / "fastfetch-demo.jsonc"
@@ -284,6 +285,36 @@ class CliTest(unittest.TestCase):
         with redirect_stderr(StringIO()) as errors:
             self.assertEqual(main(["fetch", "1", "--art", "pokeget"]), 1)
         self.assertIn("pokeget is not installed", errors.getvalue())
+
+
+class GuessTest(unittest.TestCase):
+    def setUp(self):
+        self.entry = find("venusaur", load_all())
+
+    def test_silhouette_keeps_the_shape_in_one_color(self):
+        shadow = silhouette(self.entry, Style("truecolor"))
+        r, g, b = (int(SHADOW[i:i + 2], 16) for i in (1, 3, 5))
+        colors = set(re.findall(r"\x1b\[(?:38|48);2;(\d+;\d+;\d+)m", shadow))
+        self.assertEqual(colors, {f"{r};{g};{b}"})
+        self.assertEqual(silhouette(self.entry, Style("none")), plain(self.entry, Style("none")))
+
+    def play(self, answers):
+        with patch("asciidex.cli.random.choice", return_value=self.entry), \
+                patch("builtins.input", side_effect=answers), redirect_stdout(StringIO()) as output:
+            self.assertEqual(main(["--color", "never", "guess"]), 0)
+        return output.getvalue()
+
+    def test_guess_gives_hints_and_accepts_a_number(self):
+        text = self.play(["pikachu", "#3"])
+        self.assertIn("Not quite. Type: [GRASS] [POISON]", text)
+        self.assertIn("Yes, it's Venusaur!", text)
+
+    def test_guess_reveals_after_three_misses_or_end_of_input(self):
+        for answers in (["a", "b", "c"], EOFError):
+            with self.subTest(answers=answers):
+                text = self.play(answers)
+                self.assertIn("It was Venusaur.", text)
+                self.assertIn("Seed Pokémon", text)
 
 
 if __name__ == "__main__":

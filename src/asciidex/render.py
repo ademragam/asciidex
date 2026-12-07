@@ -7,7 +7,7 @@ the upper one as the foreground of ``▀`` and the lower one as its background.
 from __future__ import annotations
 
 import textwrap
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import zip_longest
 
 from .dex import TRANSPARENT, Entry
@@ -25,6 +25,7 @@ LOGO = (
 )
 LOGO_GRADIENT = ("#a4e86c", "#7fd46a", "#5fc08a", "#58b3a8", "#5aa0c8")
 MUTED = "#7a828e"
+SHADOW = "#3a4150"
 
 
 @dataclass(frozen=True)
@@ -169,6 +170,12 @@ def card(entry: Entry, style: Style, border: str = "round", *, columns: int = 80
 def plain(entry: Entry, style: Style) -> str:
     """Only the sprite, for shell greetings."""
     return "\n".join(line.rstrip() for line in sprite_lines(entry, style))
+
+
+def silhouette(entry: Entry, style: Style, color: str = SHADOW) -> str:
+    """The sprite in a single color, for the guessing game."""
+    shadow = replace(entry, palette={key: color for key in entry.palette})
+    return plain(shadow, style)
 
 
 def table(entries: list[Entry], style: Style) -> str:

@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 from . import __version__
-from .dex import DATA_DIR, entry_folders, find, load_all, validate_folder
-from .render import BORDERS, Style, card, logo, plain, table
+from .dex import DATA_DIR, Entry, entry_folders, find, load_all, validate_folder
+from .render import BORDERS, Style, badge, card, logo, plain, silhouette, table
 
 FASTFETCH_PRESET = DATA_DIR.parent / "fastfetch.jsonc"
 
@@ -44,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     show = sub.add_parser("show", help="show one Pokémon by name or number")
     show.add_argument("query", help="name or Pokédex number, e.g. bulbasaur or 1")
     sub.add_parser("random", help="show a random Pokémon")
+    sub.add_parser("guess", help="name the Pokémon from its silhouette")
     fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
@@ -82,6 +83,30 @@ def pokeget_art(query: str | None) -> str | None:
     return result.stdout.rstrip("\n")
 
 
+def guess(entry: Entry, entries: list[Entry], style: Style, border: str, tries: int = 3) -> int:
+    """Show a silhouette and give a few tries to name it, with a hint after each miss."""
+    hints = [
+        "Type: " + " ".join(badge(t, style) for t in entry.types),
+        f"It starts with {entry.name[0]!r} and has {len(entry.name)} letters.",
+    ]
+    print(silhouette(entry, style) + "\n")
+    for attempt in range(tries):
+        try:
+            answer = input("Whose silhouette is this? ").strip()
+        except EOFError:
+            print()
+            break
+        if find(answer, entries) == entry:
+            print(f"\nYes, it's {entry.name}!\n")
+            print(card(entry, style, border))
+            return 0
+        if attempt < len(hints) and attempt < tries - 1:
+            print(f"Not quite. {hints[attempt]}")
+    print(f"\nIt was {entry.name}.\n")
+    print(card(entry, style, border))
+    return 0
+
+
 def validate() -> int:
     failed = 0
     numbers: dict[int, str] = {}
@@ -114,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
         print(table(entries, style))
         print(f"\n  {len(entries)} Pokémon caught so far. Add the next one: CONTRIBUTING.md")
         return 0
+
+    if args.command == "guess":
+        return guess(random.choice(entries), entries, style, args.border)
 
     art = None
     if args.command == "fetch" and not args.plain:
