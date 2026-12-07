@@ -13,7 +13,8 @@ asciidex show bulbasaur
 
 <img src="docs/bulbasaur.svg" alt="Bulbasaur in color on the left, with its types, measurements, and description on the right" width="720">
 
-Try `asciidex list` to browse the dex, `asciidex random` for a surprise, or
+Try `asciidex list` to browse the dex, `asciidex random` for a surprise,
+`asciidex guess` to name a Pokémon from its silhouette, or
 `asciidex --plain show bulbasaur` for just the sprite. See `asciidex --help` for
 color and border options.
 

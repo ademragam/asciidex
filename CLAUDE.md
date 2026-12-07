@@ -13,9 +13,9 @@ Repository: https://github.com/ademragam/asciidex
 
 ```
 src/asciidex/
-├── cli.py        # argparse CLI: show, random, fetch, list, validate
+├── cli.py        # argparse CLI: show, random, guess, fetch, list, validate
 ├── dex.py        # loads and validates entry folders
-├── render.py     # card layout, plain sprite, table, logo
+├── render.py     # card layout, plain sprite, silhouette, table, logo
 ├── palette.py    # type colors, hex and 256-color helpers
 └── data/
     ├── fastfetch.jsonc  # compact preset used by `asciidex fetch`
