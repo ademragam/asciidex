@@ -25,4 +25,4 @@ asciidex = "asciidex.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-asciidex = ["data/pokemon/*/*"]
+asciidex = ["data/pokemon/*/*", "data/fastfetch.jsonc"]
