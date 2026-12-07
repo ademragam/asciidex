@@ -105,3 +105,12 @@ or sprites, regenerate the SVGs in `docs/` and look at them.
   (first merged as #5 into the already merged `feat/terminal-fetch`).
 - 2026-12-06: Dropped `feat/side-layout` (sprite left, entry right), superseded
   by `fetch`; last commit `1bc1e6c` if it is ever needed again.
+- 2026-12-06: PR #7 agent instructions, #8 `fetch` defaults to community
+  sprites (breaking), #9 window controls in the gallery preview.
+- 2026-12-07: Claude and Codex work as a team over herdr, each in its own
+  worktree. PR #10 compact Fastfetch preset (`--preset own`), #11 card with the
+  sprite beside the details and a short README, #12 refined Bulbasaur, #13
+  `asciidex guess`, #14 light and dark README previews, #15 `asciidex evolve`
+  with the animated README hero and `evolves_to`, #16 calmer evolve transition
+  (no rapid flashes), #17 launch kit in `docs/launch.md`.
+- Next: explicit shiny palette switch (Codex), then release 0.2.0.
