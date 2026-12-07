@@ -17,7 +17,7 @@ All notable changes are listed here. The format follows
 - `--color truecolor|256` to force a color depth.
 - Animated README preview, light and dark, that respects reduced motion.
 - Launch kit in `docs/launch.md` with a social preview and a demo GIF.
-- `--shiny` selects original alternate sprite colors for Bulbasaur and Ivysaur.
+- `--shiny` selects original alternate sprite colors for Bulbasaur, Ivysaur and Venusaur.
 
 ### Changed
 - Pokémon are now pixel-art sprites drawn with half blocks in truecolor
