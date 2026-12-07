@@ -13,9 +13,9 @@ Repository: https://github.com/ademragam/asciidex
 
 ```
 src/asciidex/
-├── cli.py        # argparse CLI: show, random, guess, fetch, list, validate
-├── dex.py        # loads and validates entry folders
-├── render.py     # card layout, plain sprite, silhouette, table, logo
+├── cli.py        # argparse CLI: show, random, guess, evolve, fetch, list, validate
+├── dex.py        # loads and validates entry folders, evolution lines
+├── render.py     # card layout, plain sprite, silhouette, evolution frames, table, logo
 ├── palette.py    # type colors, hex and 256-color helpers
 └── data/
     ├── fastfetch.jsonc  # compact preset used by `asciidex fetch`
@@ -43,6 +43,7 @@ PYTHONPATH=src python3 -m asciidex validate            # check every entry
 PYTHONPATH=src python3 -m asciidex fetch bulbasaur     # try it (needs Fastfetch)
 PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
 PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
+PYTHONPATH=src python3 scripts/render_svg.py evolve docs/evolve-dark.svg docs/evolve-light.svg
 ```
 
 Run tests and `validate` before every code commit. After changing rendering
