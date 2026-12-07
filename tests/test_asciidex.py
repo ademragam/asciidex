@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import shutil
 import struct
 import tempfile
@@ -71,9 +72,12 @@ class RenderTest(unittest.TestCase):
         for entry in load_all():
             for mode in ("truecolor", "256", "none"):
                 for border in ("round", "double", "ascii"):
-                    text = card(entry, Style(mode), border)
-                    widths = {visible_len(line) for line in text.split("\n")}
-                    self.assertEqual(len(widths), 1, (entry.name, mode, border))
+                    for columns in (42, 80):
+                        with self.subTest(entry=entry.name, mode=mode, border=border, columns=columns):
+                            text = card(entry, Style(mode), border, columns=columns)
+                            widths = {visible_len(line) for line in text.splitlines()}
+                            self.assertEqual(len(widths), 1)
+                            self.assertLessEqual(max(widths), columns)
 
     def test_two_pixel_rows_per_line(self):
         entry = load_all()[0]
@@ -157,6 +161,21 @@ class RepoTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_show_reflows_the_card_for_terminal_width(self):
+        entry = load_all()[0]
+        for columns in (42, 80):
+            with self.subTest(columns=columns), patch.dict(os.environ, {"COLUMNS": str(columns)}):
+                with redirect_stdout(StringIO()) as output:
+                    self.assertEqual(main(["--color", "never", "show", "1"]), 0)
+                lines = output.getvalue().splitlines()
+                title_row, title = next((i, line) for i, line in enumerate(lines) if entry.name in line)
+                last_art_row = max(i for i, line in enumerate(lines) if any(pixel in line for pixel in "▀▄█"))
+                if columns == 80:
+                    self.assertGreater(title.index(entry.name), entry.width)
+                    self.assertLess(title_row, last_art_row)
+                else:
+                    self.assertGreater(title_row, last_art_row)
+
     def test_commands_exit_cleanly(self):
         for argv in (["list"], ["show", "3"], ["random"], ["--plain", "show", "2"],
                      ["--color", "256", "show", "1"], ["validate"]):

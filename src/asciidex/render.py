@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from .dex import TRANSPARENT, Entry
 from .palette import TYPE_COLORS, hex_to_rgb, rgb_to_256
@@ -24,7 +25,6 @@ LOGO = (
 )
 LOGO_GRADIENT = ("#a4e86c", "#7fd46a", "#5fc08a", "#58b3a8", "#5aa0c8")
 MUTED = "#7a828e"
-TEXT = "#e6e9ef"
 
 
 @dataclass(frozen=True)
@@ -35,14 +35,12 @@ class Border:
     br: str
     h: str
     v: str
-    lt: str
-    rt: str
 
 
 BORDERS = {
-    "round": Border("╭", "╮", "╰", "╯", "─", "│", "├", "┤"),
-    "double": Border("╔", "╗", "╚", "╝", "═", "║", "╠", "╣"),
-    "ascii": Border("+", "+", "+", "+", "-", "|", "+", "+"),
+    "round": Border("╭", "╮", "╰", "╯", "─", "│"),
+    "double": Border("╔", "╗", "╚", "╝", "═", "║"),
+    "ascii": Border("+", "+", "+", "+", "-", "|"),
 }
 
 
@@ -115,44 +113,57 @@ def logo(style: Style) -> str:
     )
 
 
-def card(entry: Entry, style: Style, border: str = "round") -> str:
-    """Render one Pokédex card: sprite on top, facts below."""
+def card(entry: Entry, style: Style, border: str = "round", *, columns: int = 80) -> str:
+    """Render the sprite beside the facts, stacking them on narrow terminals."""
     b = BORDERS[border]
     accent = TYPE_COLORS[entry.types[0]]
-    inner = max(entry.width, 52) + 6
+    sprite_width = entry.width
+    margin, gap = 2, 4
+    types = " ".join(badge(t, style) for t in entry.types)
+    available = columns - 2 * (margin + 1)
+    info_width = min(40, available - sprite_width - gap)
+    side_by_side = info_width >= 28
+    if side_by_side:
+        width = sprite_width + gap + info_width
+    else:
+        # shortcut: keep the original sprite width, scale only if ultra-narrow terminals need support.
+        width = info_width = max(sprite_width, min(40, available), visible_len(types))
+        margin = min(margin, max(0, (columns - width - 2) // 2))
 
-    def edge(text: str) -> str:
-        return style.paint(text, fg=accent)
+    art = sprite_lines(entry, style)
+    heading = f"{entry.name}  #{entry.number:04d}"
+    measurements = f"Height {entry.height_m:.1f} m   Weight {entry.weight_kg:.1f} kg"
+    info = [
+        *(style.paint(line, bold=True) for line in textwrap.wrap(heading, info_width)),
+        types,
+        *textwrap.wrap(f"{entry.category} Pokémon", info_width),
+        "",
+        *textwrap.wrap(measurements, info_width),
+        "",
+        *textwrap.wrap(entry.description, info_width),
+        "",
+        *(style.paint(line, fg=MUTED) for line in textwrap.wrap(f"Art by {entry.artist}", info_width)),
+    ]
 
-    def row(content: str = "") -> str:
-        pad = inner - visible_len(content)
-        return f"{edge(b.v)}{content}{' ' * max(pad, 0)}{edge(b.v)}"
+    if side_by_side:
+        height = max(len(art), len(info))
+        art = [""] * ((height - len(art)) // 2) + art
+        info = [""] * ((height - len(info)) // 2) + info
+        rows = [
+            left + " " * (sprite_width + gap - visible_len(left)) + right
+            for left, right in zip_longest(art, info, fillvalue="")
+        ]
+    else:
+        indent = " " * ((width - sprite_width) // 2)
+        rows = [indent + line for line in art] + [""] + info
 
-    def rule(left: str, right: str, label: str = "", label_right: str = "") -> str:
-        fill = inner - visible_len(label) - visible_len(label_right)
-        return edge(left) + label + edge(b.h * fill) + label_right + edge(right)
-
-    number = style.paint(f" Nº {entry.number:04d} ", fg=TEXT, bold=True)
-    badges = " ".join(badge(t, style) for t in entry.types)
-    top = rule(b.tl, b.tr, edge(b.h) + number, " " + badges + " " + edge(b.h))
-
-    pad = (inner - entry.width) // 2
-    art = [row(" " * pad + line) for line in sprite_lines(entry, style)]
-
-    name = style.paint(entry.name.upper(), fg=TEXT, bold=True)
-    category = style.paint(f"{entry.category} Pokémon", fg=MUTED)
-    gap = inner - 4 - visible_len(name) - visible_len(category)
-    title = f"  {name}{' ' * gap}{category}  "
-    label = lambda text: style.paint(text, fg=MUTED)  # noqa: E731
-    facts = (f"  {label('Height')} {entry.height_m:.1f} m"
-             f"     {label('Weight')} {entry.weight_kg:.1f} kg")
-    desc = [row("  " + line) for line in textwrap.wrap(entry.description, inner - 4)]
-    credit = style.paint(f" art by {entry.artist} ", fg=MUTED)
-
-    return "\n".join(
-        [top, row()] + art + [row(), rule(b.lt, b.rt), row(title), row(facts), row()]
-        + desc + [row(), rule(b.bl, b.br, "", credit + edge(b.h))]
-    )
+    edge = style.paint(b.v, fg=accent)
+    padding = " " * margin
+    rule = b.h * (width + margin * 2)
+    body = [edge + padding + line + " " * (width - visible_len(line)) + padding + edge
+            for line in ["", *rows, ""]]
+    return "\n".join([style.paint(b.tl + rule + b.tr, fg=accent), *body,
+                      style.paint(b.bl + rule + b.br, fg=accent)])
 
 
 def plain(entry: Entry, style: Style) -> str:
