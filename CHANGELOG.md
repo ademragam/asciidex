@@ -5,18 +5,28 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `asciidex evolve [name]` plays an evolution line: each card holds, turns into
+  its silhouette, then into the next stage. Pipes get every card in order.
+- `asciidex guess`, a silhouette quiz with hints after each miss.
+- `asciidex fetch` puts a sprite beside your Fastfetch system info, with a
+  compact preset (no local IP). `--preset own` keeps your own Fastfetch config;
+  `--art pokeget` or `--art auto` uses an installed pokeget.
+- Optional `evolves_to` field in `entry.json` to link evolution stages.
+- `scripts/png_to_sprite.py` converts your own pixel-art PNG into an entry.
+- `--color truecolor|256` to force a color depth.
+- Animated README preview, light and dark, that respects reduced motion.
+- Launch kit in `docs/launch.md` with a social preview and a demo GIF.
+
 ### Changed
 - Pokémon are now pixel-art sprites drawn with half blocks in truecolor
   (256-color fallback) instead of line ASCII art. **Breaking:** an entry is
   now `entry.json` with a `palette` plus `sprite.txt`; `art.txt` and
   `colors.txt` are gone.
-- New card design: frame in the primary type color, type badges in the top
-  edge, name, category, height and weight below the sprite.
-- New sprites for #0001 Bulbasaur, #0002 Ivysaur and #0003 Venusaur.
-
-### Added
-- `scripts/png_to_sprite.py` converts your own pixel-art PNG into an entry.
-- `--color truecolor|256` to force a color depth.
+- Cards show the sprite beside its Pokédex details and stack on narrow
+  terminals.
+- Refined sprites for #0001 Bulbasaur, #0002 Ivysaur and #0003 Venusaur.
+- Preview SVGs are about 70% smaller.
 
 ## [0.1.0] - 2026-12-06
 
