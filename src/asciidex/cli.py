@@ -167,7 +167,10 @@ def main(argv: list[str] | None = None) -> int:
             print(re.sub(r"\x1b\[[0-9;]*m", "", result.stdout), end="")
         return result.returncode
 
-    print(plain(entry, style) if args.plain else card(entry, style, args.border))
+    if args.plain:
+        print(plain(entry, style))
+    else:
+        print(card(entry, style, args.border, columns=shutil.get_terminal_size().columns))
     return 0
 
 

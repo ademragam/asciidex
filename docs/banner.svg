@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="216" viewBox="0 0 720 216" role="img" aria-labelledby="title description">
+  <title id="title">asciidex</title>
+  <desc id="description">An original Ivysaur sprite beside the asciidex name and tagline.</desc>
+  <rect x=".5" y=".5" width="719" height="215" rx="18" fill="#141e1a" stroke="#304436"/>
+  <rect x="22" y="22" width="242" height="172" rx="12" fill="#213229"/>
+  <g transform="translate(50 36) scale(6)" shape-rendering="crispEdges">
+    <path fill="#263743" d="M18 0h2v1h-2zM17 1h1v1h-1zM20 1h1v1h-1zM16 2h1v1h-1zM21 2h1v1h-1zM15 3h1v1h-1zM22 3h1v1h-1zM8 4h1v1h-1zM15 4h1v1h-1zM22 4h1v1h-1zM29 4h2v1h-2zM9 5h1v1h-1zM11 5h1v1h-1zM15 5h1v1h-1zM22 5h1v1h-1zM27 5h3v1h-3zM0 6h2v1h-2zM9 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM29 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM29 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM7 8h3v1h-3zM12 8h1v1h-1zM14 8h2v1h-2zM22 8h2v1h-2zM29 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM11 9h2v1h-2zM27 9h2v1h-2zM1 10h1v1h-1zM12 10h1v1h-1zM26 10h1v1h-1zM1 11h1v1h-1zM13 11h1v1h-1zM20 11h1v1h-1zM24 11h1v1h-1zM0 12h1v1h-1zM13 12h2v1h-2zM16 12h3v1h-3zM21 12h3v1h-3zM0 13h1v1h-1zM2 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM25 13h1v1h-1zM0 14h1v1h-1zM14 14h1v1h-1zM19 14h1v1h-1zM26 14h1v1h-1zM0 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM21 15h2v1h-2zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM13 16h3v1h-3zM24 16h5v1h-5zM1 17h1v1h-1zM12 17h1v1h-1zM22 17h3v1h-3zM26 17h1v1h-1zM2 18h1v1h-1zM11 18h1v1h-1zM21 18h1v1h-1zM26 18h1v1h-1zM4 19h1v1h-1zM9 19h2v1h-2zM21 19h1v1h-1zM26 19h1v1h-1zM4 20h5v1h-5zM11 20h1v1h-1zM21 20h1v1h-1zM26 20h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM13 21h2v1h-2zM17 21h5v1h-5zM26 21h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM15 22h2v1h-2zM21 22h1v1h-1zM26 22h1v1h-1zM4 23h1v1h-1zM7 23h2v1h-2zM13 23h4v1h-4zM21 23h1v1h-1zM24 23h2v1h-2z"/>
+    <path fill="#ffb6ba" d="M18 1h2v1h-2zM17 2h3v1h-3zM16 3h3v1h-3zM16 4h2v1h-2z"/>
+    <path fill="#e96f84" d="M20 2h1v1h-1zM20 3h2v1h-2zM18 4h4v1h-4zM16 5h3v1h-3zM20 5h2v1h-2zM16 6h3v1h-3zM20 6h2v1h-2zM16 7h3v1h-3zM20 7h2v1h-2zM16 8h3v1h-3zM20 8h2v1h-2zM16 9h3v1h-3zM21 9h1v1h-1zM17 10h1v1h-1z"/>
+    <path fill="#9f4d69" d="M19 3h1v1h-1zM19 5h1v1h-1zM19 6h1v1h-1zM19 7h1v1h-1zM19 8h1v1h-1zM19 9h2v1h-2zM18 10h3v1h-3zM18 11h2v1h-2z"/>
+    <path fill="#3e7d52" d="M10 5h1v1h-1zM14 10h3v1h-3zM14 11h4v1h-4zM15 12h1v1h-1zM24 15h3v1h-3z"/>
+    <path fill="#60b4c5" d="M10 6h2v1h-2zM1 7h1v1h-1zM9 7h3v1h-3zM1 8h3v1h-3zM10 8h2v1h-2zM1 9h1v1h-1zM9 10h3v1h-3zM6 11h7v1h-7zM5 12h7v1h-7zM5 13h3v1h-3zM11 13h3v1h-3zM1 14h2v1h-2zM5 14h3v1h-3zM10 14h4v1h-4zM1 15h4v1h-4zM6 15h1v1h-1zM8 15h4v1h-4zM17 15h4v1h-4zM1 16h1v1h-1zM3 16h4v1h-4zM8 16h2v1h-2zM16 16h7v1h-7zM2 17h2v1h-2zM6 17h2v1h-2zM13 17h9v1h-9zM3 18h3v1h-3zM12 18h9v1h-9zM22 18h4v1h-4zM11 19h6v1h-6zM19 19h2v1h-2zM22 19h2v1h-2zM12 20h3v1h-3zM17 20h1v1h-1zM22 20h1v1h-1zM5 21h1v1h-1z"/>
+    <path fill="#6ba854" d="M27 6h2v1h-2zM25 7h4v1h-4zM13 8h1v1h-1zM24 8h5v1h-5zM13 9h3v1h-3zM22 9h5v1h-5zM13 10h1v1h-1zM21 10h5v1h-5zM21 11h3v1h-3zM15 13h4v1h-4zM22 13h3v1h-3zM15 14h4v1h-4zM20 14h6v1h-6zM15 15h1v1h-1zM23 15h1v1h-1z"/>
+    <path fill="#a7e2e4" d="M2 7h1v1h-1zM3 9h8v1h-8zM2 10h2v1h-2zM7 10h2v1h-2zM2 11h4v1h-4zM1 12h4v1h-4zM1 13h1v1h-1z"/>
+    <path fill="#356879" d="M4 10h3v1h-3zM5 15h1v1h-1zM7 15h1v1h-1zM23 16h1v1h-1zM25 17h1v1h-1zM16 20h1v1h-1z"/>
+    <path fill="#387e93" d="M12 12h1v1h-1zM12 15h2v1h-2zM11 16h2v1h-2zM8 17h4v1h-4zM6 18h5v1h-5zM5 19h4v1h-4zM17 19h2v1h-2zM24 19h2v1h-2zM15 20h1v1h-1zM18 20h3v1h-3zM23 20h3v1h-3zM6 21h2v1h-2zM15 21h2v1h-2zM22 21h4v1h-4zM5 22h3v1h-3zM14 22h1v1h-1zM22 22h4v1h-4z"/>
+    <path fill="#b2d775" d="M19 12h2v1h-2zM19 13h3v1h-3z"/>
+    <path fill="#cf495b" d="M3 13h1v1h-1zM8 13h1v1h-1zM3 14h1v1h-1zM9 14h1v1h-1z"/>
+    <path fill="#fff4dd" d="M4 13h1v1h-1zM9 13h1v1h-1zM5 23h2v1h-2zM22 23h2v1h-2z"/>
+    <path fill="#753c54" d="M4 14h1v1h-1zM8 14h1v1h-1z"/>
+    <path fill="#c57183" d="M4 17h2v1h-2z"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace">
+    <text x="302" y="108" fill="#c6ef9d" font-size="62" font-weight="700">asciidex</text>
+    <text x="305" y="148" fill="#d0dfd3" font-size="22">A Pokédex for your terminal</text>
+  </g>
+</svg>

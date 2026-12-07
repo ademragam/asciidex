@@ -172,10 +172,13 @@ def main(argv: list[str]) -> int:
     style = Style("truecolor")
     if argv[0] == "logo":
         text, target = logo(style), argv[1]
+        prompt = ""
     else:
-        text, target = card(find(argv[1], load_all()), style), argv[2]
+        entry = find(argv[1], load_all())
+        text, target = card(entry, style), argv[2]
+        prompt = f"$ asciidex show {entry.slug}"
     with open(target, "w", encoding="utf-8") as fh:
-        fh.write(to_svg(text))
+        fh.write(to_svg(text, prompt=prompt))
     return 0
 
 
