@@ -19,6 +19,7 @@ asciidex evolve bulbasaur
 
 Run `asciidex show ivysaur` for one card, `asciidex list` to browse the sprites or
 `asciidex guess` to play the silhouette quiz.
+Try `asciidex --shiny show bulbasaur` for an alternate hand-picked palette.
 
 ## Fastfetch
 
