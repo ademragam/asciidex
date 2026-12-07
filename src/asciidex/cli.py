@@ -14,6 +14,8 @@ from . import __version__
 from .dex import DATA_DIR, entry_folders, find, load_all, validate_folder
 from .render import BORDERS, Style, card, logo, plain, table
 
+FASTFETCH_PRESET = DATA_DIR.parent / "fastfetch.jsonc"
+
 
 def pick_style(flag: str) -> Style:
     """Choose truecolor, 256 colors or no color for this terminal."""
@@ -45,6 +47,11 @@ def build_parser() -> argparse.ArgumentParser:
     fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
+    fetch.add_argument(
+        "--preset", choices=("compact", "own"), default="compact",
+        help="system info to show without --config (default: compact asciidex preset). "
+             "With own, Fastfetch loads your own config or its defaults.",
+    )
     fetch.add_argument(
         "--art", choices=("asciidex", "pokeget", "auto"), default="asciidex",
         help="sprite source (default: asciidex community art). "
@@ -138,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
         no_color = style.mode == "none"
         if args.config is not None:
             command.extend(["--config", args.config])
+        elif args.preset == "compact":
+            command.extend(["--config", str(FASTFETCH_PRESET)])
         command.extend([
             "--file-raw", "-", "--logo-position", "auto", "--logo-padding-left", "2",
             "--logo-padding-right", "4", "--logo-padding-top", "2", "--logo-print-remaining", "true",

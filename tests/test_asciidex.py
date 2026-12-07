@@ -10,11 +10,12 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from asciidex.cli import main
+from asciidex.cli import FASTFETCH_PRESET, main
 from asciidex.dex import DATA_DIR, entry_folders, find, load_all, validate_folder
 from asciidex.render import Style, card, plain, sprite_lines, visible_len
 
 ROOT = Path(__file__).resolve().parent.parent
+DEMO_CONFIG = ROOT / "docs" / "fastfetch-demo.jsonc"
 
 
 def load_script(name):
@@ -201,6 +202,29 @@ class CliTest(unittest.TestCase):
         with redirect_stderr(StringIO()) as errors:
             self.assertEqual(main(["fetch", "bulbasaur"]), 127)
         self.assertIn("requires Fastfetch on your PATH", errors.getvalue())
+
+    @patch("asciidex.cli.subprocess.run")
+    def test_fetch_uses_compact_preset_unless_told_otherwise(self, run):
+        run.return_value.returncode = 0
+        for extra, expected in (
+            ([], ["--config", str(FASTFETCH_PRESET)]),
+            (["--preset", "own"], ["--file-raw", "-"]),
+            (["--preset", "own", "--config", "mine.jsonc"], ["--config", "mine.jsonc"]),
+        ):
+            with self.subTest(extra=extra):
+                self.assertEqual(main(["--color", "256", "fetch", "1", *extra]), 0)
+                self.assertEqual(run.call_args.args[0][1:3], expected)
+
+    def test_compact_preset_skips_local_ip_and_matches_the_demo(self):
+        def read(path):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            return json.loads("\n".join(line for line in lines if not line.lstrip().startswith("//")))
+
+        preset, demo = read(FASTFETCH_PRESET), read(DEMO_CONFIG)
+        modules = [m if isinstance(m, str) else m["type"] for m in preset["modules"]]
+        self.assertNotIn("localip", [m.lower() for m in modules])
+        self.assertEqual(modules[-1], "colors")
+        self.assertEqual(preset["display"], demo["display"])
 
 
     @patch("asciidex.cli.shutil.which", return_value="/usr/bin/pokeget")
