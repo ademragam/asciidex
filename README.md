@@ -1,35 +1,35 @@
-<h1><img src="docs/banner.svg" alt="asciidex — a Pokédex for your terminal" width="720"></h1>
+# asciidex
 
-A community-drawn Pokédex with original color sprites and details beside the art.
+A terminal Pokédex with community-drawn Pokémon pixel art. Get a full-color
+Pokédex card in your shell or put a Pokémon next to your Fastfetch system info.
 
-## Install
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/bulbasaur.svg">
+  <img src="docs/bulbasaur-light.svg" alt="The asciidex command shows a full-color Bulbasaur sprite on the left and its Pokédex entry on the right" width="720">
+</picture>
 
-Requires Python 3.11+.
+## Try it
+
+Requires Python 3.11+ and [pipx](https://pipx.pypa.io/stable/installation/).
 
 ```sh
 pipx install git+https://github.com/ademragam/asciidex
 asciidex show bulbasaur
 ```
 
-<img src="docs/bulbasaur.svg" alt="Bulbasaur in color on the left, with its types, measurements, and description on the right" width="720">
-
-Try `asciidex list` to browse the dex, `asciidex random` for a surprise,
-`asciidex guess` to name a Pokémon from its silhouette, or
-`asciidex --plain show bulbasaur` for just the sprite. See `asciidex --help` for
-color and border options.
+Run `asciidex list` to browse the sprites or `asciidex guess` to play the silhouette quiz.
 
 ## Fastfetch
 
 With [Fastfetch](https://github.com/fastfetch-cli/fastfetch#installation) installed,
-`asciidex fetch bulbasaur` shows system info beside the sprite. Omit the name to
-pick a random entry. Add `--art pokeget` to use your installed
-[pokeget](https://github.com/talwat/pokeget-rs).
-Use `--preset own` to load your Fastfetch configuration.
+`asciidex fetch bulbasaur` puts a community sprite beside your system info.
+Use `--preset own` to load your Fastfetch configuration. If you also have
+[pokeget](https://github.com/talwat/pokeget-rs), try `asciidex fetch mimikyu --art pokeget`.
 
-## Contribute
+## Draw a Pokémon
 
-Draw an original sprite and write a short entry. [Claim a Pokémon](../../issues/new?template=claim-pokemon.yml)
-or follow the [contributor guide](CONTRIBUTING.md).
+Add an original sprite and a short Pokédex entry.
+[Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) or read the [contributor guide](CONTRIBUTING.md).
 
 asciidex is an unofficial fan project. The code and original contributions are
 available under the [MIT License](LICENSE).
