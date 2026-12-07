@@ -26,6 +26,8 @@ LOGO = (
 LOGO_GRADIENT = ("#a4e86c", "#7fd46a", "#5fc08a", "#58b3a8", "#5aa0c8")
 MUTED = "#7a828e"
 SHADOW = "#3a4150"
+FLASH = "#ffffff"
+FLASH_STEPS = (0.32, 0.26, 0.22, 0.18, 0.15, 0.12, 0.1, 0.08)
 
 
 @dataclass(frozen=True)
@@ -172,10 +174,25 @@ def plain(entry: Entry, style: Style) -> str:
     return "\n".join(line.rstrip() for line in sprite_lines(entry, style))
 
 
+def recolor(entry: Entry, color: str) -> Entry:
+    """The same entry with every pixel in one color."""
+    return replace(entry, palette={key: color for key in entry.palette})
+
+
 def silhouette(entry: Entry, style: Style, color: str = SHADOW) -> str:
     """The sprite in a single color, for the guessing game."""
-    shadow = replace(entry, palette={key: color for key in entry.palette})
-    return plain(shadow, style)
+    return plain(recolor(entry, color), style)
+
+
+def evolution_frames(line: list[Entry], style: Style, border: str = "round",
+                     flash: str = FLASH) -> list[tuple[str, float]]:
+    """(card, seconds) pairs: each stage holds, then flashes into the next one."""
+    frames = [(card(line[0], style, border), 1.6)]
+    for before, after in zip(line, line[1:]):
+        lit = (card(recolor(before, flash), style, border), card(recolor(after, flash), style, border))
+        frames += [(lit[n % 2], step) for n, step in enumerate(FLASH_STEPS)]
+        frames.append((card(after, style, border), 1.6))
+    return frames
 
 
 def table(entries: list[Entry], style: Style) -> str:
