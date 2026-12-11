@@ -1,4 +1,4 @@
-"""Command-line interface: ``asciidex [show|random|fetch|list|validate]``."""
+"""Command-line interface: ``asciidex [show|browse|random|guess|evolve|fetch|list|validate]``."""
 
 from __future__ import annotations
 
@@ -48,6 +48,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     show = sub.add_parser("show", help="show one Pokémon by name or number")
     show.add_argument("query", help="name or Pokédex number, e.g. bulbasaur or 1")
+    browse_cmd = sub.add_parser("browse", help="flip through the dex with the arrow keys")
+    browse_cmd.add_argument("query", nargs="?", default="1", help="where to start (default: 1)")
     sub.add_parser("random", help="show a random Pokémon")
     sub.add_parser("guess", help="name the Pokémon from its silhouette")
     evolve_cmd = sub.add_parser("evolve", help="watch a Pokémon evolve through the dex")
@@ -191,6 +193,18 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         animate = sys.stdout.isatty() and style.mode != "none"
         return evolve(entry, entries, style, args.border, animate=animate)
+
+    if args.command == "browse":
+        entry = find(args.query, entries)
+        if entry is None:
+            print(f"asciidex: no Pokémon called {args.query!r} in the community dex.", file=sys.stderr)
+            return 1
+        if not (sys.stdin.isatty() and sys.stdout.isatty()) or os.name == "nt":
+            print("asciidex browse needs an interactive terminal; try `asciidex list`.", file=sys.stderr)
+            return 1
+        from .browse import run
+        # Browse toggles shiny colors itself, so it starts from the regular palettes.
+        return run(load_all(), entry, style, args.border, shiny_first=args.shiny)
 
     if args.command == "guess":
         return guess(random.choice(entries), entries, style, args.border)

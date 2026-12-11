@@ -12,11 +12,12 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from asciidex.browse import State, handle, screen
 from asciidex.cli import FASTFETCH_PRESET, main
 from asciidex.dex import DATA_DIR, entry_folders, evolution_line, find, load_all, validate_folder
 from asciidex.palette import hex_to_rgb
-from asciidex.render import (FLASH, SHADOW, Style, card, evolution_frames, plain, recolor, silhouette,
-                             sprite_lines, visible_len)
+from asciidex.render import (COLOR_MODES, FLASH, SHADOW, Style, card, evolution_frames, plain, recolor,
+                             silhouette, sprite_lines, visible_len)
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_CONFIG = ROOT / "docs" / "fastfetch-demo.jsonc"
@@ -385,6 +386,51 @@ class EvolveTest(unittest.TestCase):
         self.assertIn('<g class="f2" opacity="1">', svg)
         self.assertIn("step-end 1 both", svg)
         self.assertIn("prefers-reduced-motion", svg)
+
+
+class BrowseTest(unittest.TestCase):
+    def setUp(self):
+        self.state = State(load_all())
+
+    def test_screen_fills_the_terminal_in_every_color_mode(self):
+        for mode in COLOR_MODES:
+            for columns, rows in ((100, 40), (60, 50), (80, 12)):
+                with self.subTest(mode=mode, columns=columns, rows=rows):
+                    lines = screen(self.state, Style(mode), "round", columns, rows).split("\n")
+                    self.assertEqual(len(lines), rows)
+                    self.assertLessEqual(max(visible_len(line) for line in lines), columns)
+                    self.assertIn("Bulbasaur", lines[0])
+                    self.assertIn("quit", lines[-1])
+
+    def test_keys_flip_wrap_and_quit(self):
+        count = len(self.state.entries)
+        handle(self.state, "left")
+        self.assertEqual(self.state.index, count - 1)
+        handle(self.state, "right")
+        handle(self.state, "l")
+        self.assertEqual(self.state.index, 1 % count)
+        self.assertEqual(handle(self.state, "e"), "evolve")
+        self.assertEqual(handle(self.state, "q"), "quit")
+
+    def test_search_jumps_by_prefix_and_reports_misses(self):
+        for key in "/ven\r":
+            handle(self.state, key)
+        self.assertEqual(self.state.entry.slug, "venusaur")
+        for key in "/missingno\r":
+            handle(self.state, key)
+        self.assertEqual(self.state.entry.slug, "venusaur")
+        self.assertIn("CONTRIBUTING.md", self.state.message)
+
+    def test_shiny_toggle_swaps_the_palette(self):
+        regular = self.state.entry.palette
+        handle(self.state, "s")
+        self.assertTrue(self.state.shiny)
+        self.assertNotEqual(self.state.entry.palette, regular)
+
+    def test_browse_needs_a_terminal(self):
+        with redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["browse"]), 1)
+        self.assertIn("asciidex list", errors.getvalue())
 
 
 if __name__ == "__main__":
