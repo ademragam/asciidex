@@ -387,6 +387,15 @@ class EvolveTest(unittest.TestCase):
         self.assertIn("step-end 1 both", svg)
         self.assertIn("prefers-reduced-motion", svg)
 
+    def test_previews_show_every_entry_by_evolution_line(self):
+        render_svg = load_script("render_svg")
+        entries = load_all()
+        rows = render_svg.lines_of(entries)
+        self.assertEqual(sorted(e.slug for row in rows for e in row), sorted(e.slug for e in entries))
+        for svg in (render_svg.gallery(rows, dark=True), render_svg.header(entries, dark=False)):
+            for entry in entries:
+                self.assertIn(entry.name, svg)
+
 
 class BrowseTest(unittest.TestCase):
     def setUp(self):

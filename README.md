@@ -1,37 +1,101 @@
-# asciidex
-
-A terminal Pokédex with community-drawn Pokémon pixel art. Get a full-color
-Pokédex card in your shell or put a Pokémon next to your Fastfetch system info.
+<div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/evolve-dark.svg">
-  <img src="docs/evolve-light.svg" alt="asciidex evolve bulbasaur: the Bulbasaur card flashes into Ivysaur, then into Venusaur" width="720">
+  <source media="(prefers-color-scheme: light)" srcset="docs/header-light.svg">
+  <img src="docs/header-dark.svg" alt="asciidex: original pixel-art Pokémon standing in a row" width="860">
+</picture>
+
+**A Pokédex that lives in your terminal.** Every sprite is original pixel art,<br>
+drawn by hand for asciidex and rendered in true color with Unicode half blocks.
+
+[![CI](https://github.com/ademragam/asciidex/actions/workflows/ci.yml/badge.svg)](https://github.com/ademragam/asciidex/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ademragam/asciidex?color=5fc08a)](https://github.com/ademragam/asciidex/releases)
+[![MIT](https://img.shields.io/badge/license-MIT-5aa0c8)](LICENSE)
+
+[Try it](#try-it) · [Commands](#commands) · [The dex](#the-dex-so-far) · [Draw one](#draw-the-next-one)
+
+</div>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/browse-light.svg">
+  <img src="docs/browse-dark.svg" alt="asciidex browse: flipping through the cards, with neighbors above and the keys below" width="100%">
 </picture>
 
 ## Try it
 
-Requires Python 3.11+ and [pipx](https://pipx.pypa.io/stable/installation/).
+Have [pipx](https://pipx.pypa.io/stable/installation/)? Open the dex without installing anything:
+
+```sh
+pipx run --spec git+https://github.com/ademragam/asciidex asciidex browse
+```
+
+Like it? Install it for good. Python 3.11 or newer, zero dependencies:
 
 ```sh
 pipx install git+https://github.com/ademragam/asciidex
-asciidex evolve bulbasaur
 ```
 
-Run `asciidex show ivysaur` for one card, `asciidex list` to browse the sprites or
-`asciidex guess` to play the silhouette quiz.
-Try `asciidex --shiny show bulbasaur` for an alternate hand-picked palette.
+## Commands
 
-## Fastfetch
+| Command | What it does |
+|---|---|
+| `asciidex browse` | Flip through the whole dex. ←/→ to flip, `/` to search, `s` for shiny colors, `e` to evolve. |
+| `asciidex show charizard` | One card, by name or number. `asciidex random` picks one for you. |
+| `asciidex evolve squirtle` | Watch a Pokémon grow through its evolution line. |
+| `asciidex guess` | Name the Pokémon from its silhouette. Three tries, with hints. |
+| `asciidex fetch` | Your system info from [Fastfetch](https://github.com/fastfetch-cli/fastfetch), with a Pokémon beside it. |
+| `asciidex list` | Every Pokémon drawn so far. |
 
-With [Fastfetch](https://github.com/fastfetch-cli/fastfetch#installation) installed,
-`asciidex fetch bulbasaur` puts a community sprite beside your system info.
-Use `--preset own` to load your Fastfetch configuration. If you also have
-[pokeget](https://github.com/talwat/pokeget-rs), try `asciidex fetch mimikyu --art pokeget`.
+Options go before the command: `--shiny` for alternate colors, `--plain` for
+the sprite alone, `--border double` or `ascii` for another frame, as in
+`asciidex --shiny show 6`.
 
-## Draw a Pokémon
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/evolve-light.svg">
+  <img src="docs/evolve-dark.svg" alt="asciidex evolve bulbasaur: the Bulbasaur card turns into Ivysaur, then into Venusaur" width="100%">
+</picture>
 
-Add an original sprite and a short Pokédex entry.
-[Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) or read the [contributor guide](CONTRIBUTING.md).
+## A Pokémon every time you open a terminal
 
-asciidex is an unofficial fan project. The code and original contributions are
-available under the [MIT License](LICENSE).
+Put one of these at the end of your `~/.zshrc` or `~/.bashrc`:
+
+```sh
+asciidex --plain random      # just a sprite
+asciidex fetch               # sprite beside your system info (needs Fastfetch)
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/terminal-light.svg">
+  <img src="docs/terminal-dark.svg" alt="asciidex fetch bulbasaur: a Bulbasaur sprite beside Fastfetch system info" width="100%">
+</picture>
+
+`fetch` uses a compact preset that leaves out your local IP. `--preset own` loads
+your own Fastfetch config. Already have [pokeget](https://github.com/talwat/pokeget-rs)?
+`asciidex fetch mimikyu --art pokeget` uses it for the Pokémon we have not drawn yet.
+
+## The dex so far
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/dex-light.svg">
+  <img src="docs/dex-dark.svg" alt="Every sprite in asciidex, one evolution line per row" width="100%">
+</picture>
+
+Each sprite is one plain text file: one letter per pixel, a palette in JSON.
+No converted game sprites, no traced official art. That is the whole point.
+
+## Draw the next one
+
+There are 1,025 Pokémon and a lot of empty slots. Drawing one takes an evening
+and no Python:
+
+1. [Claim a Pokémon](../../issues/new?template=claim-pokemon.yml) so nobody draws it twice.
+2. Draw it in Piskel, Aseprite or a text editor. 24 to 36 pixels wide is the sweet spot.
+3. Run `asciidex validate` and open a pull request. One Pokémon per PR.
+
+The [contributor guide](CONTRIBUTING.md) has the details and a sprite checklist.
+
+<sub>asciidex is an unofficial fan project, not affiliated with Nintendo, Game Freak
+or The Pokémon Company. Pokémon names are trademarks of their owners. The code and
+original artwork are available under the [MIT License](LICENSE).</sub>

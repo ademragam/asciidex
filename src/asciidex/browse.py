@@ -99,15 +99,15 @@ def footer(state: State, style: Style, width: int) -> str:
 
 
 def screen(state: State, style: Style, border: str, columns: int, rows: int,
-           body: str | None = None) -> str:
+           body: str | None = None, *, brand: bool = True) -> str:
     """The whole browse view as text: dial on top, card centered, keys below."""
     body = body if body is not None else card(state.entry, style, border, columns=columns)
     lines = body.split("\n")
     room = rows - 4
-    brand = logo(style).split("\n")
-    if len(lines) + len(brand) + 2 <= room:
-        width = max(visible_len(line) for line in brand)
-        lines = [line + " " * (width - visible_len(line)) for line in brand] + ["", ""] + lines
+    art = logo(style).split("\n") if brand else []
+    if art and len(lines) + len(art) + 2 <= room:
+        width = max(visible_len(line) for line in art)
+        lines = [line + " " * (width - visible_len(line)) for line in art] + ["", ""] + lines
     top = max(0, (room - len(lines)) // 2)
     view = [strip(state, style, columns), ""]
     view += [""] * top + [center(line, columns) for line in lines[:max(room, 1)]]
