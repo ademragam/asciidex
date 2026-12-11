@@ -1,0 +1,41 @@
+{
+  "number": 4,
+  "name": "Charmander",
+  "category": "Lizard",
+  "types": [
+    "fire"
+  ],
+  "height_m": 0.6,
+  "weight_kg": 8.5,
+  "description": "It cups its tail beside its feet while it rests, warming its toes by the flame. When something catches its eye, the flame bobs as it hurries over for a look.",
+  "artist": "asciidex maintainers",
+  "evolves_to": "charmeleon",
+  "palette": {
+    "k": "#492e39",
+    "H": "#ffc17f",
+    "h": "#ffa460",
+    "o": "#eb874a",
+    "s": "#b95b3d",
+    "c": "#fff2b7",
+    "b": "#f0cd88",
+    "d": "#cb915f",
+    "w": "#fff8e6",
+    "i": "#51a2a3",
+    "e": "#803f48",
+    "m": "#dd7e80",
+    "f": "#df6344",
+    "a": "#ffae45",
+    "y": "#ffe38a"
+  },
+  "shiny_palette": {
+    "k": "#4d3838",
+    "H": "#fff0ae",
+    "h": "#ffe18a",
+    "o": "#f6bb56",
+    "s": "#bc7d43",
+    "c": "#fff4cc",
+    "b": "#ecd69f",
+    "d": "#c4a16e",
+    "i": "#5f9b9c"
+  }
+}
