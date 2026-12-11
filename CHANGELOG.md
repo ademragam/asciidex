@@ -5,6 +5,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `asciidex browse [name]` flips through the dex full screen: arrow keys or
+  `h`/`l`, `/` to search, `s` for shiny colors, `e` to evolve, `r` for random.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

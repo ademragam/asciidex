@@ -13,7 +13,8 @@ Repository: https://github.com/ademragam/asciidex
 
 ```
 src/asciidex/
-├── cli.py        # argparse CLI: show, random, guess, evolve, fetch, list, validate
+├── cli.py        # argparse CLI: show, browse, random, guess, evolve, fetch, list, validate
+├── browse.py     # full-screen dex browser (arrow keys, search, shiny, evolve)
 ├── dex.py        # loads and validates entry folders, evolution lines
 ├── render.py     # card layout, plain sprite, silhouette, evolution frames, table, logo
 ├── palette.py    # type colors, hex and 256-color helpers
