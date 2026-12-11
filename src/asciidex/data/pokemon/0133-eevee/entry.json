@@ -1,0 +1,36 @@
+{
+  "number": 133,
+  "name": "Eevee",
+  "category": "Evolution",
+  "types": [
+    "normal"
+  ],
+  "height_m": 0.3,
+  "weight_kg": 6.5,
+  "description": "Its genes are unusually flexible, so it can change shape to suit the place it lives. Water, lightning or fire can each set off a different evolution, and until then it is a curious pet with a very fluffy collar.",
+  "artist": "asciidex maintainers",
+  "evolves_to": [
+    "vaporeon",
+    "jolteon",
+    "flareon"
+  ],
+  "palette": {
+    "k": "#2e1c12",
+    "o": "#cf9a66",
+    "b": "#a96e3e",
+    "B": "#7b4a28",
+    "N": "#5a3320",
+    "l": "#fff8e4",
+    "f": "#efdcae",
+    "F": "#c7a877",
+    "e": "#21160f",
+    "i": "#ffffff"
+  },
+  "shiny_palette": {
+    "k": "#2a2a30",
+    "o": "#f1f0f2",
+    "b": "#cbc9cf",
+    "B": "#9a97a2",
+    "N": "#6e6a78"
+  }
+}
