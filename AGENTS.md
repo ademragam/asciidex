@@ -42,7 +42,7 @@ with the preset's display settings; a test checks this.
 PYTHONPATH=src python3 -m unittest discover -s tests   # tests
 PYTHONPATH=src python3 -m asciidex validate            # check every entry
 PYTHONPATH=src python3 -m asciidex fetch bulbasaur     # try it (needs Fastfetch)
-PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
+PYTHONPATH=src python3 scripts/render_svg.py gallery docs/dex-light.svg docs/dex-dark.svg
 PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
 PYTHONPATH=src python3 scripts/render_svg.py evolve docs/evolve-dark.svg docs/evolve-light.svg
 PYTHONPATH=src python3 scripts/render_svg.py header docs/header-dark.svg docs/header-light.svg

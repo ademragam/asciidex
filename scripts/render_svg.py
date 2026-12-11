@@ -1,6 +1,6 @@
 """Render asciidex sprites and terminal output as SVG.
 
-Usage: PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
+Usage: PYTHONPATH=src python3 scripts/render_svg.py gallery docs/dex-light.svg docs/dex-dark.svg
        PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
        PYTHONPATH=src python3 scripts/render_svg.py evolve docs/evolve-dark.svg docs/evolve-light.svg
        PYTHONPATH=src python3 scripts/render_svg.py browse docs/browse-dark.svg docs/browse-light.svg
@@ -24,6 +24,7 @@ from asciidex.palette import TYPE_COLORS
 from asciidex.render import LOGO_GRADIENT, Style, card, evolution_frames, logo
 
 CHAR_W, LINE_H, PAD, TOP = 8.4, 17, 22, 34
+NATIONAL_DEX = 1025
 DEFAULT_FG, BG = "#e6e9ef", "#16181d"
 ANSI = re.compile(r"\x1b\[([\d;]*)m")
 
@@ -237,7 +238,8 @@ def gallery(rows: list[list[Entry]], *, dark: bool) -> str:
                 164 // max(entry.height for entry in entries))
     width = 24 + max(len(row) for row in rows) * (panel + gap)
     bar = 30  # title bar with window buttons above the panels
-    height = bar + 18 + len(rows) * (panel_h + gap) + 6
+    footer = 44
+    height = bar + 18 + len(rows) * (panel_h + gap) + 6 + footer
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" '
@@ -273,20 +275,24 @@ def gallery(rows: list[list[Entry]], *, dark: bool) -> str:
                            f'<text x="{right + pill / 2:g}" y="{y + 29}" font-size="12" font-weight="bold" '
                            f'fill="#ffffff" text-anchor="middle">{type_name.upper()}</text>')
                 right -= 6
+    count = len(entries)
+    out.append(f'<text x="{width / 2:g}" y="{height - bar - footer + 8:g}" text-anchor="middle" font-size="16" '
+               f'fill="{muted}">{count} of {NATIONAL_DEX:,} drawn by hand so far. '
+               'The next one could be yours.</text>')
     out.extend(["</g>", "</svg>"])
     return "\n".join(out) + "\n"
 
 
-def browse_frames(entries: list[Entry], columns: int = 100, rows: int = 30) -> list[tuple[str, float]]:
+def browse_frames(entries: list[Entry], columns: int = 100, rows: int = 26) -> list[tuple[str, float]]:
     """The browse screen flipping through the dex, then opening a search."""
     state = State(entries)
     style = Style("truecolor")
     frames = []
     for index in range(len(entries)):
         state.index = index
-        frames.append((screen(state, style, "round", columns, rows), 1.4))
+        frames.append((screen(state, style, "round", columns, rows, brand=False), 1.4))
     state.index = 0
-    frames.append((screen(state, style, "round", columns, rows), 1.6))
+    frames.append((screen(state, style, "round", columns, rows, brand=False), 1.6))
     return frames
 
 
