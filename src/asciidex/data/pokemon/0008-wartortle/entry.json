@@ -1,0 +1,42 @@
+{
+  "number": 8,
+  "name": "Wartortle",
+  "category": "Turtle",
+  "types": [
+    "water"
+  ],
+  "height_m": 1.0,
+  "weight_kg": 22.5,
+  "description": "Its furry ears and tail grow thicker and whiter with age, so an old Wartortle is easy to spot. It paddles with that big tail to keep its balance underwater and can stay below the surface for a very long time.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#232b45",
+    "B": "#4866a6",
+    "b": "#7190d2",
+    "c": "#abc0ef",
+    "w": "#fbfaff",
+    "W": "#d3dbef",
+    "F": "#98a7cf",
+    "r": "#8f3f4c",
+    "e": "#33213a",
+    "m": "#d9737e",
+    "N": "#6b3f28",
+    "n": "#a5643a",
+    "o": "#d6975a",
+    "v": "#f3e6c8",
+    "V": "#c8ae86",
+    "Y": "#cfa95b",
+    "y": "#f0d78c",
+    "l": "#fff0bb"
+  },
+  "shiny_palette": {
+    "k": "#2e2645",
+    "B": "#6f58a6",
+    "b": "#a08ad6",
+    "c": "#d2c4f2",
+    "F": "#a99ccf",
+    "N": "#6f5a24",
+    "n": "#ad8a36",
+    "o": "#dcbb63"
+  }
+}
