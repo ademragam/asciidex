@@ -9,6 +9,7 @@
   "weight_kg": 22.5,
   "description": "Its furry ears and tail grow thicker and whiter with age, so an old Wartortle is easy to spot. It paddles with that big tail to keep its balance underwater and can stay below the surface for a very long time.",
   "artist": "asciidex maintainers",
+  "evolves_to": "blastoise",
   "palette": {
     "k": "#232b45",
     "B": "#4866a6",
