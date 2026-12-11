@@ -67,7 +67,8 @@ takes two small files and no Python knowledge.
   ground flying psychic bug rock ghost dragon dark steel fairy`.
 - `palette`: one character per color (anything except `.`), hex colors.
 - `shiny_palette` (optional) overrides existing palette colors when `--shiny` is used.
-- `evolves_to` (optional): the folder slug of the next stage, e.g. `"ivysaur"`.
+- `evolves_to` (optional): the folder slug of the next stage, e.g. `"ivysaur"`,
+  or a list when there are several, e.g. `["vaporeon", "jolteon", "flareon"]`.
   `asciidex evolve` follows it once that entry is in the dex.
 - `description`: **write it in your own words.** Do not copy official Pokédex
   text or text from wikis; pull requests with copied text are closed.

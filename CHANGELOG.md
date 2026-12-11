@@ -5,6 +5,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Branching evolutions: `evolves_to` can list several stages, as for Eevee.
+  `asciidex evolve` picks a random branch or follows `--into <name>`,
+  `browse` picks one on `e`, and the dex grid shows the whole family in a row.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
