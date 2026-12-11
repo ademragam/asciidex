@@ -201,7 +201,7 @@ def run(entries: list[Entry], start: Entry, style: Style, border: str, *, shiny_
                 break
             if action == "evolve":
                 current = state.entries[state.index]
-                line = evolution_line(current, entries)[:2]
+                line = evolution_line(current, entries, random.choice)[:2]
                 if len(line) < 2:
                     state.message = f"{current.name} does not evolve further in this dex."
                 else:

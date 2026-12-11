@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from typing import Callable
 from pathlib import Path
 
 from .palette import TYPE_COLORS
@@ -49,7 +50,7 @@ class Entry:
     artist: str
     palette: dict[str, str]
     sprite: tuple[str, ...]
-    evolves_to: str | None = None
+    evolves_to: tuple[str, ...] = ()
     shiny_palette: dict[str, str] | None = None
 
     @property
@@ -97,9 +98,15 @@ def validate_folder(folder: Path) -> list[str]:
             problems.append(f"entry.json: missing field {field!r}")
         elif not isinstance(meta[field], kind) or isinstance(meta[field], bool):
             problems.append(f"entry.json: field {field!r} has the wrong type")
-    if "evolves_to" in meta and not (isinstance(meta["evolves_to"], str)
-                                     and SLUG_RE.match(meta["evolves_to"])):
-        problems.append("entry.json: evolves_to must be a folder slug like 'ivysaur'")
+    if "evolves_to" in meta:
+        targets = meta["evolves_to"]
+        targets = [targets] if isinstance(targets, str) else targets
+        if not (isinstance(targets, list) and targets
+                and all(isinstance(t, str) and SLUG_RE.match(t) for t in targets)):
+            problems.append("entry.json: evolves_to must be a folder slug like 'ivysaur' "
+                            "or a list of slugs")
+        elif len(set(targets)) != len(targets):
+            problems.append("entry.json: evolves_to lists a slug twice")
     if "shiny_palette" in meta and not isinstance(meta["shiny_palette"], dict):
         problems.append("entry.json: shiny_palette must be an object")
     unknown = set(meta) - set(REQUIRED_FIELDS) - OPTIONAL_FIELDS
@@ -171,7 +178,7 @@ def load_entry(folder: Path) -> Entry:
         artist=meta["artist"],
         palette=dict(meta["palette"]),
         sprite=read_sprite(folder / "sprite.txt"),
-        evolves_to=meta.get("evolves_to"),
+        evolves_to=evolution_targets(meta),
         shiny_palette=meta.get("shiny_palette"),
     )
 
@@ -184,13 +191,37 @@ def load_all(data_dir: Path = DATA_DIR) -> list[Entry]:
     return [load_entry(folder) for folder in entry_folders(data_dir)]
 
 
-def evolution_line(entry: Entry, entries: list[Entry]) -> list[Entry]:
-    """The entry followed by every later stage that is in the dex."""
+def evolution_targets(meta: dict) -> tuple[str, ...]:
+    """``evolves_to`` from entry.json as a tuple: one slug, several, or none."""
+    targets = meta.get("evolves_to", ())
+    return (targets,) if isinstance(targets, str) else tuple(targets)
+
+
+def next_stages(entry: Entry, entries: list[Entry]) -> list[Entry]:
+    """The stages this entry evolves into that are already in the dex."""
     by_slug = {e.slug: e for e in entries}
+    return [by_slug[slug] for slug in entry.evolves_to if slug in by_slug]
+
+
+def evolution_line(entry: Entry, entries: list[Entry],
+                   choose: Callable[[list[Entry]], Entry] = lambda options: options[0]) -> list[Entry]:
+    """The entry followed by every later stage in the dex.
+
+    Where a Pokémon can evolve into several others (Eevee), ``choose`` picks
+    the branch; by default the first one listed.
+    """
     line = [entry]
-    while line[-1].evolves_to in by_slug and by_slug[line[-1].evolves_to] not in line:
-        line.append(by_slug[line[-1].evolves_to])
+    while options := [e for e in next_stages(line[-1], entries) if e not in line]:
+        line.append(choose(options))
     return line
+
+
+def family(entry: Entry, entries: list[Entry]) -> list[Entry]:
+    """The entry and every stage it can reach, branches included, stage by stage."""
+    members = [entry]
+    for member in members:
+        members += [e for e in next_stages(member, entries) if e not in members]
+    return members
 
 
 def find(query: str, entries: list[Entry]) -> Entry | None:
