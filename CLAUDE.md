@@ -120,3 +120,10 @@ Pokémon is added.
   (no rapid flashes), #17 launch kit in `docs/launch.md`.
 - 2026-12-07: PR #18 changelog and project log, #19 `--shiny` with shiny
   Bulbasaur, #20 shiny Ivysaur, #21 shiny Venusaur, then release 0.2.0.
+- 2026-12-11: Sprint with three agents over herdr (lead Claude, `fire` pcodex,
+  `water` pclaude). PR #27 `asciidex browse`, #28-#34 the Charmander and
+  Squirtle lines (#33 was auto-closed when its stacked base merged and came back
+  as #34), #35 README redesign with masthead, browse preview and dex grid,
+  then release 0.3.0.
+- Lesson: merging a stacked PR's base with `--delete-branch` closes the stacked
+  PR; open each entry PR against `main`.

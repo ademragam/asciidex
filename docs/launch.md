@@ -6,29 +6,32 @@ repository's social preview. The [terminal demo](demo.gif) shows the output of
 
 ## Show HN
 
-**Show HN: asciidex, a community-drawn Pokédex for your terminal**
+**Show HN: asciidex, a hand-drawn Pokédex for your terminal**
 
-I built a small terminal Pokédex around original pixel art. It starts with
-Bulbasaur, Ivysaur, and Venusaur. The CLI uses Unicode half blocks to draw each
-sprite in full color beside its Pokédex entry. It also has a silhouette quiz and
-can send the sprites to Fastfetch.
+I built a small terminal Pokédex around original pixel art. It has all three
+Kanto starter lines, nine sprites drawn pixel by pixel as plain text files. The
+CLI uses Unicode half blocks to draw each one in true color beside its Pokédex
+entry. You can flip through the dex full screen, watch a Pokémon evolve, play
+a silhouette quiz or put a sprite beside your Fastfetch system info.
 
-Watch all three stages in about seven seconds. Requires Python 3.11+ and pipx.
+Try it without installing. Requires Python 3.11+ and pipx, no other dependencies.
 
 ```sh
-pipx run --spec git+https://github.com/ademragam/asciidex@v0.2.0 asciidex evolve bulbasaur
+pipx run --spec git+https://github.com/ademragam/asciidex@v0.3.0 asciidex browse
 ```
 
 I would love to hear how it looks in your terminal, especially with a light
-theme or a narrow window. [Project and contribution guide](https://github.com/ademragam/asciidex)
+theme or a narrow window. Anyone can claim a Pokémon and draw the next one.
+[Project and contribution guide](https://github.com/ademragam/asciidex)
 
 ## Reddit
 
-**Bulbasaur's evolution line as color pixel art in the terminal**
+**I drew the three Kanto starter lines as pixel art for the terminal**
 
-I made a little Pokédex that draws Bulbasaur, Ivysaur, and Venusaur with Unicode
-half blocks. The normal view puts the Pokédex entry beside the sprite.
-`asciidex fetch bulbasaur` puts it beside your Fastfetch system info.
+I made a little Pokédex that draws Bulbasaur, Charmander, Squirtle and their
+evolutions with Unicode half blocks. `asciidex browse` flips through them with
+the arrow keys, `s` switches to shiny colors and `e` plays the evolution.
+`asciidex fetch` puts one beside your Fastfetch system info.
 
-The demo shows the three original sprites. You can install the CLI or claim a
-Pokémon to draw here. [asciidex on GitHub](https://github.com/ademragam/asciidex)
+Every sprite is original and lives in a plain text file, so anyone can draw the
+next one. [asciidex on GitHub](https://github.com/ademragam/asciidex)
