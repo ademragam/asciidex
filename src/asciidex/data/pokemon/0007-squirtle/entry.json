@@ -9,6 +9,7 @@
   "weight_kg": 9.0,
   "description": "A small turtle that tucks into its round shell when startled. It loves to splash, and a quick puff of water from its mouth is how it says hello, warns off a rival or simply cools down on a warm day.",
   "artist": "asciidex maintainers",
+  "evolves_to": "wartortle",
   "palette": {
     "k": "#22303f",
     "B": "#3f7fae",
