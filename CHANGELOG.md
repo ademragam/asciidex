@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 - `asciidex browse [name]` flips through the dex full screen: arrow keys or
   `h`/`l`, `/` to search, `s` for shiny colors, `e` to evolve, `r` for random.
@@ -16,6 +18,7 @@ All notable changes are listed here. The format follows
 
 ### Changed
 - New README: `browse` up front, a no-install `pipx run` line and a command table.
+- Launch kit and social preview show all nine sprites.
 
 ## [0.2.0] - 2026-12-07
 
@@ -51,5 +54,6 @@ All notable changes are listed here. The format follows
 - Entries #0001 Bulbasaur, #0002 Ivysaur and #0003 Venusaur.
 - Contribution guide, claim issue template and CI that validates every entry.
 
-[Unreleased]: https://github.com/ademragam/asciidex/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ademragam/asciidex/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ademragam/asciidex/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ademragam/asciidex/releases/tag/v0.2.0
