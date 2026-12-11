@@ -1,0 +1,29 @@
+{
+  "number": 136,
+  "name": "Flareon",
+  "category": "Flame",
+  "types": [
+    "fire"
+  ],
+  "height_m": 0.9,
+  "weight_kg": 25.0,
+  "description": "Heat builds inside its body until its breath can scorch whatever it touches. It fluffs out its thick mane to let the extra warmth escape, and on cold nights others like to curl up against its cozy coat.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#33190f",
+    "o": "#f79a52",
+    "r": "#e06a32",
+    "R": "#ac4321",
+    "l": "#fff6cf",
+    "f": "#f5d88e",
+    "F": "#cfa45a",
+    "e": "#1f1614",
+    "i": "#ffffff"
+  },
+  "shiny_palette": {
+    "k": "#2c2018",
+    "o": "#e2c29c",
+    "r": "#bf9466",
+    "R": "#8a6544"
+  }
+}
