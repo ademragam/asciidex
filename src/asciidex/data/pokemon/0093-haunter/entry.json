@@ -1,0 +1,30 @@
+{
+  "number": 93,
+  "name": "Haunter",
+  "category": "Gas",
+  "types": [
+    "ghost",
+    "poison"
+  ],
+  "height_m": 1.6,
+  "weight_kg": 0.1,
+  "description": "Its body is mostly gas, so it can drift through walls and floors without a sound. Its hands float on their own, and it likes to tap someone on the shoulder from behind, then vanish before they turn around.",
+  "artist": "asciidex maintainers",
+  "evolves_to": "gengar",
+  "palette": {
+    "k": "#1d1330",
+    "c": "#b9a0ec",
+    "p": "#8c6dcc",
+    "P": "#5f459e",
+    "w": "#fbf6ff",
+    "e": "#22122c",
+    "m": "#3a1436",
+    "t": "#f07a9c"
+  },
+  "shiny_palette": {
+    "k": "#191d30",
+    "c": "#b3c6f0",
+    "p": "#7f97d4",
+    "P": "#56679f"
+  }
+}
