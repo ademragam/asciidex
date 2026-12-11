@@ -1,0 +1,41 @@
+{
+  "number": 5,
+  "name": "Charmeleon",
+  "category": "Flame",
+  "types": [
+    "fire"
+  ],
+  "height_m": 1.1,
+  "weight_kg": 19,
+  "description": "It leans forward when it runs, swinging its heavy tail to keep its footing. After a dash, it drags its claws through loose dirt and watches the dust settle.",
+  "artist": "asciidex maintainers",
+  "evolves_to": "charizard",
+  "palette": {
+    "k": "#482937",
+    "H": "#ffa07e",
+    "h": "#f57458",
+    "o": "#dc4e40",
+    "s": "#a8373d",
+    "e": "#772f3a",
+    "c": "#fff1b7",
+    "b": "#e9c88c",
+    "d": "#be8b67",
+    "w": "#fff7e2",
+    "i": "#64758a",
+    "f": "#df6344",
+    "a": "#ffae45",
+    "y": "#ffe38a"
+  },
+  "shiny_palette": {
+    "k": "#49333b",
+    "H": "#ffe1a0",
+    "h": "#ffd27a",
+    "o": "#efab4e",
+    "s": "#bc7441",
+    "e": "#8b503b",
+    "c": "#fff3cf",
+    "b": "#e8d4a3",
+    "d": "#c09c71",
+    "i": "#66777b"
+  }
+}
