@@ -45,10 +45,14 @@ PYTHONPATH=src python3 -m asciidex fetch bulbasaur     # try it (needs Fastfetch
 PYTHONPATH=src python3 scripts/render_svg.py gallery docs/evolution.svg docs/evolution-dark.svg
 PYTHONPATH=src python3 scripts/render_svg.py terminal docs/terminal-light.svg docs/terminal-dark.svg
 PYTHONPATH=src python3 scripts/render_svg.py evolve docs/evolve-dark.svg docs/evolve-light.svg
+PYTHONPATH=src python3 scripts/render_svg.py header docs/header-dark.svg docs/header-light.svg
+PYTHONPATH=src python3 scripts/render_svg.py browse docs/browse-dark.svg docs/browse-light.svg
 ```
 
 Run tests and `validate` before every code commit. After changing rendering
-or sprites, regenerate the SVGs in `docs/` and look at them.
+or sprites, regenerate the SVGs in `docs/` and look at them. The masthead,
+browse preview and dex grid show every entry, so regenerate them when a
+Pokémon is added.
 
 ## Rules
 
