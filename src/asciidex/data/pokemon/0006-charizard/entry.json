@@ -1,0 +1,45 @@
+{
+  "number": 6,
+  "name": "Charizard",
+  "category": "Flame",
+  "types": [
+    "fire",
+    "flying"
+  ],
+  "height_m": 1.7,
+  "weight_kg": 90.5,
+  "description": "Rising air carries it high enough to glide on nearly still wings. Its tail sheds bright sparks as it banks, leaving a trail you can follow from the ground.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#482b37",
+    "H": "#ffc17d",
+    "h": "#ffa25b",
+    "o": "#eb8246",
+    "s": "#b9573d",
+    "c": "#fff1b2",
+    "b": "#f1cb85",
+    "d": "#cb925f",
+    "w": "#fff7e2",
+    "i": "#48989c",
+    "m": "#7ac5b9",
+    "t": "#4b9b9d",
+    "n": "#326975",
+    "f": "#df6344",
+    "a": "#ffae45",
+    "y": "#ffe38a"
+  },
+  "shiny_palette": {
+    "k": "#30263c",
+    "H": "#a9a0b0",
+    "h": "#867e93",
+    "o": "#6c657b",
+    "s": "#50475f",
+    "c": "#f5d4af",
+    "b": "#d9ad98",
+    "d": "#ad7d78",
+    "i": "#bc784c",
+    "m": "#f19183",
+    "t": "#c76270",
+    "n": "#924857"
+  }
+}
