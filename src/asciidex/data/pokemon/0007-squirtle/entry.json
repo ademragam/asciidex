@@ -1,0 +1,39 @@
+{
+  "number": 7,
+  "name": "Squirtle",
+  "category": "Tiny Turtle",
+  "types": [
+    "water"
+  ],
+  "height_m": 0.5,
+  "weight_kg": 9.0,
+  "description": "A small turtle that tucks into its round shell when startled. It loves to splash, and a quick puff of water from its mouth is how it says hello, warns off a rival or simply cools down on a warm day.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#22303f",
+    "B": "#3f7fae",
+    "b": "#68b2d8",
+    "c": "#a8dcef",
+    "w": "#fff6e5",
+    "r": "#a2513f",
+    "e": "#3b2530",
+    "m": "#d9737e",
+    "N": "#6e4329",
+    "n": "#a9683a",
+    "o": "#d9995a",
+    "Y": "#cfa95b",
+    "y": "#f0d78c",
+    "l": "#fff0bb",
+    "v": "#f3e6c8",
+    "V": "#c8ae86"
+  },
+  "shiny_palette": {
+    "k": "#24343a",
+    "B": "#3f9a9a",
+    "b": "#74cfc6",
+    "c": "#c3f1e8",
+    "N": "#7a5a1e",
+    "n": "#c08d2e",
+    "o": "#ebc15c"
+  }
+}
