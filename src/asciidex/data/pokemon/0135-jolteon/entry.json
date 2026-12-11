@@ -1,0 +1,29 @@
+{
+  "number": 135,
+  "name": "Jolteon",
+  "category": "Lightning",
+  "types": [
+    "electric"
+  ],
+  "height_m": 0.8,
+  "weight_kg": 24.5,
+  "description": "Static builds up in its coat until every hair stands up as stiff as a needle. Its mood flips in an instant, and when it is startled the spikes crackle with small sparks that warn others to keep their distance.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#2b2418",
+    "c": "#fff19c",
+    "y": "#f6cd3c",
+    "Y": "#c8951f",
+    "l": "#ffffff",
+    "w": "#eef0f4",
+    "W": "#b9bdca",
+    "e": "#1c1a24",
+    "i": "#ffffff"
+  },
+  "shiny_palette": {
+    "k": "#1f2b18",
+    "c": "#eefaa8",
+    "y": "#c3e055",
+    "Y": "#86a62e"
+  }
+}
