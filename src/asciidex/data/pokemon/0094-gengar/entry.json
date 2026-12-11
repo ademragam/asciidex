@@ -1,0 +1,31 @@
+{
+  "number": 94,
+  "name": "Gengar",
+  "category": "Shadow",
+  "types": [
+    "ghost",
+    "poison"
+  ],
+  "height_m": 1.5,
+  "weight_kg": 40.5,
+  "description": "It hides in the shadows of a room, and a sudden chill on a warm night often means it is near. It loves to slip into someone's shadow and copy every move, grinning wide when they finally notice.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#1c1228",
+    "c": "#a487dc",
+    "p": "#7656b4",
+    "P": "#4f3787",
+    "r": "#ff5468",
+    "R": "#c42a42",
+    "e": "#2a0d18",
+    "m": "#3b1534",
+    "w": "#fbf6ff",
+    "W": "#cbbfe0"
+  },
+  "shiny_palette": {
+    "k": "#1a1c26",
+    "c": "#c1c4da",
+    "p": "#9094b0",
+    "P": "#61657f"
+  }
+}
