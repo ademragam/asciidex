@@ -1,0 +1,35 @@
+{
+  "number": 25,
+  "name": "Pikachu",
+  "category": "Mouse",
+  "types": [
+    "electric"
+  ],
+  "height_m": 0.4,
+  "weight_kg": 6.0,
+  "description": "The red pads on its cheeks crackle when it gets excited. After a burst of sparks, it settles down for a nap to build up its charge again.",
+  "artist": "asciidex maintainers",
+  "evolves_to": "raichu",
+  "palette": {
+    "k": "#443139",
+    "H": "#fff097",
+    "y": "#f5cb59",
+    "s": "#d8943f",
+    "t": "#654650",
+    "n": "#a9673c",
+    "w": "#fffaf1",
+    "r": "#d85554",
+    "R": "#f88771",
+    "e": "#7d423d",
+    "m": "#e49182"
+  },
+  "shiny_palette": {
+    "k": "#493036",
+    "H": "#ffda79",
+    "y": "#eba243",
+    "s": "#bd6e34",
+    "n": "#a85d36",
+    "r": "#d15a46",
+    "R": "#fa916e"
+  }
+}
