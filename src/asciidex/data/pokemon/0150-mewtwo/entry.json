@@ -1,0 +1,29 @@
+{
+  "number": 150,
+  "name": "Mewtwo",
+  "category": "Genetic",
+  "types": [
+    "psychic"
+  ],
+  "height_m": 2.0,
+  "weight_kg": 122.0,
+  "description": "It was created in a lab by rewriting the genes of another Pokémon. Its mind is far stronger than its body, and it saves its strength by moving objects with thought alone instead of lifting a finger.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#221a2e",
+    "h": "#f6f1fa",
+    "g": "#dbd0e6",
+    "G": "#a797b9",
+    "q": "#b98ed8",
+    "p": "#9163bb",
+    "P": "#64418c",
+    "e": "#5a2d84",
+    "i": "#ffffff"
+  },
+  "shiny_palette": {
+    "q": "#a9df92",
+    "p": "#71b55c",
+    "P": "#4a853d",
+    "e": "#2f6a35"
+  }
+}
