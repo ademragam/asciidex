@@ -19,7 +19,7 @@ from itertools import groupby
 from pathlib import Path
 
 from asciidex.browse import State, screen
-from asciidex.dex import Entry, evolution_line, find, load_all
+from asciidex.dex import Entry, evolution_line, family, find, load_all
 from asciidex.palette import TYPE_COLORS
 from asciidex.render import LOGO_GRADIENT, Style, card, evolution_frames, logo
 
@@ -221,9 +221,9 @@ def header(entries: list[Entry], *, dark: bool, width: int = 960) -> str:
 
 
 def lines_of(entries: list[Entry]) -> list[list[Entry]]:
-    """Every evolution line in the dex, first stages in dex order."""
-    later = {entry.evolves_to for entry in entries}
-    return [evolution_line(entry, entries) for entry in entries if entry.slug not in later]
+    """Every evolution family in the dex, first stages in dex order, branches included."""
+    later = {slug for entry in entries for slug in entry.evolves_to}
+    return [family(entry, entries) for entry in entries if entry.slug not in later]
 
 
 def gallery(rows: list[list[Entry]], *, dark: bool) -> str:

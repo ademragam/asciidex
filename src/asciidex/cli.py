@@ -14,7 +14,8 @@ import time
 from dataclasses import replace
 
 from . import __version__
-from .dex import DATA_DIR, FOLDER_RE, Entry, entry_folders, evolution_line, find, load_all, validate_folder
+from .dex import (DATA_DIR, FOLDER_RE, Entry, entry_folders, evolution_line, evolution_targets, family,
+                  find, load_all, next_stages, validate_folder)
 from .render import BORDERS, Style, badge, card, evolution_frames, logo, plain, silhouette, table
 
 FASTFETCH_PRESET = DATA_DIR.parent / "fastfetch.jsonc"
@@ -54,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("guess", help="name the Pokémon from its silhouette")
     evolve_cmd = sub.add_parser("evolve", help="watch a Pokémon evolve through the dex")
     evolve_cmd.add_argument("query", nargs="?", default="1", help="name or Pokédex number (default: 1)")
+    evolve_cmd.add_argument("--into", help="at a branch, evolve toward this Pokémon (default: random)")
     fetch = sub.add_parser("fetch", help="show a sprite next to your Fastfetch system info")
     fetch.add_argument("query", nargs="?", help="name or Pokédex number (defaults to random)")
     fetch.add_argument("--config", help="use a specific Fastfetch configuration file")
@@ -116,9 +118,18 @@ def guess(entry: Entry, entries: list[Entry], style: Style, border: str, tries: 
     return 0
 
 
-def evolve(entry: Entry, entries: list[Entry], style: Style, border: str, *, animate: bool) -> int:
-    """Play the evolution line in place on a terminal, or print each stage in pipes."""
-    line = evolution_line(entry, entries)
+def evolve(entry: Entry, entries: list[Entry], style: Style, border: str, *, animate: bool,
+           into: Entry | None = None) -> int:
+    """Play the evolution line in place on a terminal, or print each stage in pipes.
+
+    At a branch (Eevee) the line heads for ``into`` when it is reachable,
+    otherwise a random branch, so every run can end somewhere new.
+    """
+    def choose(options: list[Entry]) -> Entry:
+        toward = [option for option in options if into in family(option, entries)]
+        return toward[0] if toward else random.choice(options)
+
+    line = evolution_line(entry, entries, choose)
     if not animate:
         for before, after in zip([None, *line], line):
             if before is not None:
@@ -139,6 +150,11 @@ def evolve(entry: Entry, entries: list[Entry], style: Style, border: str, *, ani
         sys.stdout.write("\x1b[?25h")
     if len(line) > 1:
         print(f"\n  {line[0].name} evolved into {line[-1].name}.")
+    branches = [(stage, others) for stage in line
+                if len(others := [e for e in next_stages(stage, entries) if e not in line]) > 0]
+    for stage, others in branches:
+        names = " or ".join(e.name for e in others)
+        print(f"  {stage.name} could also become {names}: asciidex evolve {entry.slug} --into {others[0].slug}")
     return 0
 
 
@@ -150,9 +166,10 @@ def validate() -> int:
     for folder in folders:
         problems = validate_folder(folder)
         if not problems:
-            target = json.loads((folder / "entry.json").read_text(encoding="utf-8")).get("evolves_to")
-            if target is not None and target not in slugs:
-                problems.append(f"evolves_to: no entry folder for {target!r}")
+            meta = json.loads((folder / "entry.json").read_text(encoding="utf-8"))
+            for target in evolution_targets(meta):
+                if target not in slugs:
+                    problems.append(f"evolves_to: no entry folder for {target!r}")
         number = folder.name[:4]
         if number.isdigit():
             if int(number) in numbers:
@@ -191,8 +208,14 @@ def main(argv: list[str] | None = None) -> int:
         if entry is None:
             print(f"asciidex: no Pokémon called {args.query!r} in the community dex.", file=sys.stderr)
             return 1
+        into = None
+        if args.into is not None:
+            into = find(args.into, entries)
+            if into is None or into not in family(entry, entries):
+                print(f"asciidex: {entry.name} does not evolve into {args.into!r} in this dex.", file=sys.stderr)
+                return 1
         animate = sys.stdout.isatty() and style.mode != "none"
-        return evolve(entry, entries, style, args.border, animate=animate)
+        return evolve(entry, entries, style, args.border, animate=animate, into=into)
 
     if args.command == "browse":
         entry = find(args.query, entries)

@@ -1,4 +1,5 @@
 import importlib.util
+from dataclasses import replace
 import json
 import re
 import os
@@ -13,8 +14,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from asciidex.browse import State, handle, screen
-from asciidex.cli import FASTFETCH_PRESET, main
-from asciidex.dex import DATA_DIR, entry_folders, evolution_line, find, load_all, validate_folder
+from asciidex.cli import FASTFETCH_PRESET, evolve, main
+from asciidex.dex import DATA_DIR, entry_folders, evolution_line, family, find, load_all, validate_folder
 from asciidex.palette import hex_to_rgb
 from asciidex.render import (COLOR_MODES, FLASH, SHADOW, Style, card, evolution_frames, plain, recolor,
                              silhouette, sprite_lines, visible_len)
@@ -355,8 +356,38 @@ class EvolveTest(unittest.TestCase):
             meta = json.loads((folder / "entry.json").read_text(encoding="utf-8"))
             meta["evolves_to"] = "Ivysaur!"
             (folder / "entry.json").write_text(json.dumps(meta), encoding="utf-8")
-            self.assertIn("entry.json: evolves_to must be a folder slug like 'ivysaur'",
+            self.assertIn("entry.json: evolves_to must be a folder slug like 'ivysaur' or a list of slugs",
                           validate_folder(folder))
+            meta["evolves_to"] = ["ivysaur", "ivysaur"]
+            (folder / "entry.json").write_text(json.dumps(meta), encoding="utf-8")
+            self.assertIn("entry.json: evolves_to lists a slug twice", validate_folder(folder))
+            meta["evolves_to"] = ["ivysaur", "venusaur"]
+            (folder / "entry.json").write_text(json.dumps(meta), encoding="utf-8")
+            self.assertEqual(validate_folder(folder), [])
+
+    def branching(self):
+        """A made-up family: one base that can become either of two stages."""
+        base, left, right = (replace(e, evolves_to=()) for e in self.line)
+        return [replace(base, evolves_to=(left.slug, right.slug)), left, right]
+
+    def test_branches_follow_the_choice_and_family_lists_every_stage(self):
+        base, left, right = self.branching()
+        entries = [base, left, right]
+        self.assertEqual(evolution_line(base, entries), [base, left])
+        self.assertEqual(evolution_line(base, entries, lambda options: options[-1]), [base, right])
+        self.assertEqual(family(base, entries), [base, left, right])
+
+    def test_evolve_into_picks_the_branch(self):
+        base, left, right = entries = self.branching()
+        for target in (left, right):
+            with self.subTest(target=target.slug), redirect_stdout(StringIO()) as output:
+                evolve(base, entries, Style("none"), "round", animate=False, into=target)
+            self.assertIn(f"{base.name} evolved into {target.name}.", output.getvalue())
+
+    def test_evolve_into_rejects_an_unrelated_pokemon(self):
+        with redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["evolve", "ivysaur", "--into", "bulbasaur"]), 1)
+        self.assertIn("does not evolve into", errors.getvalue())
 
     def test_frames_flash_between_stages_and_end_on_the_last_card(self):
         style = Style("truecolor")
