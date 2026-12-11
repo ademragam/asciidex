@@ -1,0 +1,43 @@
+{
+  "number": 26,
+  "name": "Raichu",
+  "category": "Mouse",
+  "types": [
+    "electric"
+  ],
+  "height_m": 0.8,
+  "weight_kg": 30.0,
+  "description": "When its cheeks are full of charge, it lowers its long tail to the ground. It lifts the yellow tip again when the last sparks have fizzled out.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#442d36",
+    "H": "#ffc177",
+    "o": "#ef904d",
+    "s": "#c96643",
+    "c": "#fff1cf",
+    "b": "#ead3a3",
+    "d": "#c79e70",
+    "t": "#70423c",
+    "n": "#a8603c",
+    "L": "#fff196",
+    "y": "#f7cd60",
+    "g": "#db9a44",
+    "w": "#fffaf0",
+    "e": "#8c4f45",
+    "m": "#df887e"
+  },
+  "shiny_palette": {
+    "k": "#483239",
+    "H": "#ffe5ae",
+    "o": "#d5ac80",
+    "s": "#9e7155",
+    "c": "#fff4da",
+    "b": "#ecd3ad",
+    "d": "#be9975",
+    "t": "#62423e",
+    "n": "#94654a",
+    "L": "#fff1aa",
+    "y": "#edb657",
+    "g": "#bd7e3a"
+  }
+}
