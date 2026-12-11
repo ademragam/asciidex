@@ -1,0 +1,35 @@
+{
+  "number": 134,
+  "name": "Vaporeon",
+  "category": "Bubble Jet",
+  "types": [
+    "water"
+  ],
+  "height_m": 1.0,
+  "weight_kg": 29.0,
+  "description": "Its body is so attuned to water that it can blend into a lake and seem to vanish. A flick of its finned tail sends it gliding through rivers, and its neck frill starts to quiver when rain is close.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#1b2940",
+    "c": "#a4def2",
+    "b": "#5fb2da",
+    "B": "#3b7db0",
+    "m": "#4a82bd",
+    "n": "#2f5d93",
+    "N": "#213f6b",
+    "l": "#fffbec",
+    "v": "#efe5c3",
+    "V": "#c7b58a",
+    "e": "#1a2034",
+    "i": "#ffffff"
+  },
+  "shiny_palette": {
+    "k": "#2a2140",
+    "c": "#e0cbf5",
+    "b": "#b28fdc",
+    "B": "#8063b4",
+    "m": "#8a6ac2",
+    "n": "#6a4c9c",
+    "N": "#4b346f"
+  }
+}
