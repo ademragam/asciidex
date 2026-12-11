@@ -10,9 +10,9 @@ kLyyyygk.......kLyyyngk.........kkkLk
 ...kkHHHHHHHoooookkoosk..kgkkyyk
 ...kHHHHHHHoooooook......kggyyykk
 ..kHHHHHHkkHoooooosk......kkkyygk
-.kHHHHkkwwkHoooookok.........kygkk
-.kHHHkwwkekoooookwosk.........kgkk
-.kHHokeeekkoooookeoskk.........kk
+.kHHHHkkwkkHoooookkk.........kygkk
+.kHHHkkkkekoooookwksk.........kgkk
+.kHHokkekkkooooekkoskk.........kk
 kHHkookeekoooooooosskskk.......k
 kHHHoooooLLyooooooosskoosk.....k
 kLyoookooLyygooooosskooossk....k
