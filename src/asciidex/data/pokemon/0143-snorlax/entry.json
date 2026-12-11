@@ -1,0 +1,29 @@
+{
+  "number": 143,
+  "name": "Snorlax",
+  "category": "Sleeping",
+  "types": [
+    "normal"
+  ],
+  "height_m": 2.1,
+  "weight_kg": 460.0,
+  "description": "It spends most of the day asleep and wakes only when it is hungry. Once it has eaten a huge meal it dozes off again right where it sits, and it is so heavy that a sleeping one can block a road for days.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#13242b",
+    "c": "#5c9aac",
+    "t": "#3a7186",
+    "T": "#26505f",
+    "l": "#fffaea",
+    "f": "#f0dfb6",
+    "F": "#c6ab7c",
+    "w": "#ffffff",
+    "m": "#7a3a3c"
+  },
+  "shiny_palette": {
+    "k": "#141a2e",
+    "c": "#6577b6",
+    "t": "#43528e",
+    "T": "#2c3766"
+  }
+}
