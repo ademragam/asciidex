@@ -1,0 +1,42 @@
+{
+  "number": 9,
+  "name": "Blastoise",
+  "category": "Shellfish",
+  "types": [
+    "water"
+  ],
+  "height_m": 1.6,
+  "weight_kg": 85.5,
+  "description": "Two water cannons sit in its heavy shell and can be aimed at whatever it spots. It plants its feet firmly before each blast so the recoil does not knock it over, then charges in with its full weight.",
+  "artist": "asciidex maintainers",
+  "palette": {
+    "k": "#1f2740",
+    "B": "#2f5995",
+    "b": "#4f80c4",
+    "c": "#89b0e6",
+    "w": "#fbf6ea",
+    "r": "#8a3c40",
+    "e": "#2a1b2c",
+    "m": "#d06f7a",
+    "N": "#5c3622",
+    "n": "#8f5532",
+    "o": "#c07d45",
+    "v": "#efe1c4",
+    "V": "#c3a882",
+    "G": "#565e6e",
+    "g": "#8e98a8",
+    "s": "#d5dbe6",
+    "Y": "#cba45a",
+    "y": "#eed38a",
+    "l": "#fff0bb"
+  },
+  "shiny_palette": {
+    "k": "#272240",
+    "B": "#5a4790",
+    "b": "#8470c2",
+    "c": "#b9aaea",
+    "N": "#5b4a22",
+    "n": "#94782f",
+    "o": "#c9a751"
+  }
+}
