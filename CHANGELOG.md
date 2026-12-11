@@ -8,6 +8,14 @@ All notable changes are listed here. The format follows
 ### Added
 - `asciidex browse [name]` flips through the dex full screen: arrow keys or
   `h`/`l`, `/` to search, `s` for shiny colors, `e` to evolve, `r` for random.
+- Six new hand-drawn entries with shiny palettes: #0004 Charmander,
+  #0005 Charmeleon, #0006 Charizard, #0007 Squirtle, #0008 Wartortle and
+  #0009 Blastoise.
+- README masthead with every sprite, an animated `browse` preview and a dex grid
+  that counts how many Pokémon are drawn.
+
+### Changed
+- New README: `browse` up front, a no-install `pipx run` line and a command table.
 
 ## [0.2.0] - 2026-12-07
 
